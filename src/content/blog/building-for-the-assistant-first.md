@@ -1,11 +1,11 @@
 ---
-title: 'My Secret Sauce: Building for the Assistant First'
-description: 'How I launched a product with Claude that people use through their AI assistant. The outline, not the full recipe.'
+title: 'Building for the Assistant First'
+description: 'How I launched a product with Claude that people use through their AI assistant instead of its own screens.'
 pubDate: 'Dec 10 2026'
 tags: ['AI', 'MCP', 'Product', 'Growth']
 ---
 
-*I launched a product with Claude that people mostly use through their AI assistant, not its own screens. This is the outline. The full recipe stays with me.*
+*I launched a product with Claude that people mostly use through their AI assistant, not its own screens.*
 
 ---
 
@@ -29,7 +29,7 @@ That gave me one test for every feature, email and limit: does it make it more l
 
 Distribution went the same way. Early customers found the site through ordinary search and then connected an assistant. The biggest single jump in sign-ups came later, when one assistant's directory accepted it as an official connector.
 
-## A few things I'm happy to share
+## How I build it
 
 The MCP server is the product, so I give it the care I'd give the UI. I keep the tool list short, because an assistant picks the right tool more often out of five than out of sixty.
 
@@ -42,9 +42,5 @@ Every email points back into the chat with a prompt already filled in. Claude an
 I track AI answers the way people track search rankings. A weekly job asks the answer engines my buyers' questions, and when one gets something wrong about the product, I fix the page behind it.
 
 The assistants file their own bug reports. They can flag a tool that failed or confused them, and scheduled Claude Code sessions fix what they can.
-
-## What I'm keeping
-
-The pricing and limits, the trial and its emails, which directories moved the needle and what each one asks for, and the routines that keep improving the product on their own.
 
 If you're building something like this and want to trade notes, [book a chat](https://calendar.app.google/yYSHV4KQ4zJsxkdt5).
