@@ -1,22 +1,27 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const templatePath = '/Users/michelle/.codex/worktrees/ceb6/michelle-mayes/src/pages/blog/[...slug].astro';
-const template = fs.readFileSync(templatePath, 'utf8');
+const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const read = (file) => fs.readFileSync(path.join(repoRoot, file), 'utf8');
+const escape = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
-const requiredGlobalSelectors = [
-  '.blog-post-content :global(p)',
-  '.blog-post-content :global(h2)',
-  '.blog-post-content :global(h3)',
-  '.blog-post-content :global(ul)',
-  '.blog-post-content :global(ol)',
-  '.blog-post-content :global(li)',
-  '.blog-post-content :global(hr)',
-];
+const requiredSelectors = ['.prose p', '.prose h2', '.prose h3', '.prose ul', '.prose ol', '.prose li', '.prose hr'];
 
-test('blog markdown content uses global selectors so spacing styles apply', () => {
-  for (const selector of requiredGlobalSelectors) {
-    assert.match(template, new RegExp(selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
+test('prose stylesheet styles rendered markdown elements', () => {
+  const stylesheet = read('src/styles/prose.css');
+  for (const selector of requiredSelectors) {
+    assert.match(stylesheet, new RegExp(`${escape(selector)}\\s*[,{]`), `missing ${selector}`);
   }
+});
+
+test('post page wraps markdown content in the prose class', () => {
+  const post = read('src/pages/blog/[...slug].astro');
+  assert.match(post, /class(?::list)?=[^>]*\bprose\b[^>]*>\s*<Content \/>/);
+});
+
+test('the prose stylesheet is loaded on every page', () => {
+  assert.match(read('src/components/BaseHead.astro'), /import '\.\.\/styles\/prose\.css';/);
 });

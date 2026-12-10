@@ -1,237 +1,385 @@
 ---
 import { Image } from 'astro:assets';
-import BaseHead from '../components/BaseHead.astro';
-import Footer from '../components/Footer.astro';
-import Header from '../components/Header.astro';
-import { SITE_TITLE } from '../consts';
+import Icon from '../components/Icon.astro';
+import { EMAIL, GITHUB_USERNAME, LOCATION, SITE_TITLE, SOCIAL_LINKS } from '../consts';
+import Page from '../layouts/Page.astro';
 import aboutPhoto from '../../public/about-photo.jpg';
 
-// Prerender this page as static
 export const prerender = true;
+
+const path = [
+  { stage: 'Music', line: 'Skill is built through deliberate, daily practice — not talent, not inspiration.' },
+  { stage: 'Public policy', line: 'Communication and statistical rigor: making complex analysis understandable to the people who act on it.' },
+  { stage: 'Data science & AdTech', line: 'Working smarter: automate repetitive tasks and invest in tooling that pays dividends.' },
+  { stage: 'AI product engineering', line: 'Improving developer workflows with AI and sharing what works.' },
+];
+
+const elsewhere = [
+  { label: 'GitHub', handle: `github.com/${GITHUB_USERNAME}`, href: SOCIAL_LINKS.github, icon: 'github' },
+  { label: 'LinkedIn', handle: 'in/michellejmayes', href: SOCIAL_LINKS.linkedin, icon: 'linkedin' },
+  { label: 'X', handle: '@michellejmayes', href: SOCIAL_LINKS.twitter, icon: 'x' },
+  { label: 'Email', handle: EMAIL, href: SOCIAL_LINKS.email, icon: 'mail' },
+] as const;
 ---
 
-<!doctype html>
-<html lang="en">
-	<head>
-		<BaseHead title={`About - ${SITE_TITLE}`} description="Full-stack builder at the intersection of AI and product development, based in Austin, TX." />
-	</head>
-	<body>
-		<Header />
-		<main id="main-content">
-			<div class="section-header">
-				<h1>About Me</h1>
-			</div>
+<Page
+  title={`About | ${SITE_TITLE}`}
+  description="Full-stack builder at the intersection of AI and product development, based in Austin, TX."
+>
+  <div class="container">
+    <header class="page-head">
+      <span class="kicker reveal">About</span>
+      <h1 class="reveal" style="--i: 1">I build practical products at the intersection of <em>AI and web development.</em></h1>
+    </header>
 
-			<div class="about-card">
-				<div class="about-card-header">
-					<Image src={aboutPhoto} alt="Michelle Mayes" class="about-photo" width={120} height={120} loading="lazy" />
-					<div class="about-info">
-						<p>
-							I build practical products at the intersection of AI and web development, with a strong bias toward shipping quickly and learning in public.
-						</p>
-						<p>
-							My background spans Data Science, Policy, and AdTech, and I bring that product perspective into modern full-stack work: clear problem framing, fast iteration, and outcome-focused decisions.
-						</p>
-						<p>
-							Right now I am focused on opportunities where I can build with high-velocity teams, improve developer workflows with AI, and share what works through writing and talks.
-						</p>
-						<p>
-							Based in Austin, TX.
-						</p>
-					</div>
-				</div>
-			</div>
+    <section class="intro">
+      <figure class="portrait reveal" style="--i: 2">
+        <Image src={aboutPhoto} alt="Michelle Mayes" width={720} height={693} loading="eager" />
+        <figcaption>{LOCATION.city}</figcaption>
+      </figure>
+      <div class="bio reveal" style="--i: 3">
+        <p class="lede">
+          I have a strong bias toward shipping quickly and learning in public.
+        </p>
+        <p>
+          My background spans Data Science, Policy, and AdTech, and I bring that product perspective into modern full-stack work: clear problem framing, fast iteration, and outcome-focused decisions.
+        </p>
+        <p>
+          Right now I am focused on opportunities where I can build with high-velocity teams, improve developer workflows with AI, and share what works through writing and talks.
+        </p>
+      </div>
+    </section>
 
-			<div class="github-activity-section">
-				<h3>My GitHub Activity</h3>
-				<div class="github-calendar-container">
-					<img
-						src="https://ghchart.rshah.org/michellemayes"
-						alt="Michelle Mayes GitHub Activity"
-						class="github-calendar"
-						loading="lazy"
-						decoding="async"
-						referrerpolicy="no-referrer"
-					/>
-				</div>
-			</div>
-		</main>
-		<Footer />
-	</body>
-</html>
+    <section class="section" aria-labelledby="path-title">
+      <div class="section-head">
+        <div>
+          <span class="kicker"><span class="num">01</span> Path</span>
+          <h2 id="path-title">The best work happens at intersections</h2>
+        </div>
+        <a class="text-link" href="/blog/career-path/">
+          Read the story <Icon name="arrowRight" size={14} />
+        </a>
+      </div>
+      <ol class="path">
+        {path.map(({ stage, line }, index) => (
+          <li class="step">
+            <span class="step-num">{String(index + 1).padStart(2, '0')}</span>
+            <h3>{stage}</h3>
+            <p>{line}</p>
+          </li>
+        ))}
+      </ol>
+    </section>
+
+    <section class="section" aria-labelledby="activity-title">
+      <div class="section-head">
+        <div>
+          <span class="kicker"><span class="num">02</span> Activity</span>
+          <h2 id="activity-title">A year on GitHub</h2>
+        </div>
+        <a class="text-link" href={SOCIAL_LINKS.github} target="_blank" rel="noopener">
+          @{GITHUB_USERNAME} <Icon name="arrowUpRight" size={14} />
+        </a>
+      </div>
+      <div class="activity">
+        <img
+          src={`https://ghchart.rshah.org/5a3fd0/${GITHUB_USERNAME}`}
+          alt="Michelle Mayes’s GitHub contributions over the last year"
+          width="663"
+          height="104"
+          loading="lazy"
+          decoding="async"
+          referrerpolicy="no-referrer"
+        />
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="elsewhere-title">
+      <div class="section-head">
+        <div>
+          <span class="kicker"><span class="num">03</span> Elsewhere</span>
+          <h2 id="elsewhere-title">Find me online</h2>
+        </div>
+      </div>
+      <ul class="links">
+        {elsewhere.map(({ label, handle, href, icon }) => (
+          <li>
+            <a href={href} target={href.startsWith('http') ? '_blank' : undefined} rel="noopener">
+              <span class="link-icon"><Icon name={icon} size={18} /></span>
+              <span class="link-label">{label}</span>
+              <span class="link-handle">{handle}</span>
+              <Icon name="arrowUpRight" size={16} class="link-arrow" />
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  </div>
+</Page>
 
 <style>
-	main {
-		width: 100%;
-		max-width: 1200px;
-		margin: 0 auto;
-		padding: var(--space-xl);
-	}
+  .page-head h1 {
+    max-width: 17ch;
+  }
 
-	.section-header {
-		text-align: center;
-		margin-bottom: var(--space-2xl);
-	}
+  .page-head em {
+    font-style: italic;
+    color: var(--accent-ink);
+    font-variation-settings: 'SOFT' 100, 'WONK' 1;
+  }
 
-	.section-header h1 {
-		font-size: var(--text-fluid-4xl);
-		margin-bottom: var(--space-md);
-		color: var(--accent);
-	}
+  .intro {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: clamp(2rem, 1rem + 5vw, 6rem);
+    align-items: start;
+  }
 
-	.section-header p {
-		font-size: var(--text-lg);
-		color: var(--text-muted);
-		max-width: 500px;
-		margin: 0 auto;
-	}
+  .portrait {
+    position: relative;
+  }
 
-	.about-card {
-		max-width: 800px;
-		margin: 0 auto var(--space-2xl) auto;
-		background: var(--bg-card);
-		border: 1px solid var(--accent-100);
-		border-radius: var(--radius-xl);
-		padding: var(--space-xl);
-		box-shadow: var(--shadow-lg);
-	}
+  .portrait :global(img) {
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    object-position: 50% 30%;
+    border-radius: var(--radius-xl);
+    border: 1px solid var(--rule);
+    box-shadow: var(--shadow-md);
+  }
 
-	.about-card-header {
-		display: flex;
-		align-items: flex-start;
-		gap: var(--space-lg);
-	}
+  .portrait figcaption {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: var(--space-4);
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+  }
 
-	.about-photo {
-		width: 120px;
-		height: 120px;
-		border-radius: 50%;
-		object-fit: cover;
-		border: 3px solid var(--accent);
-		flex-shrink: 0;
-	}
+  .portrait figcaption::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--live);
+  }
 
-	.about-info {
-		flex: 1;
-	}
+  .bio {
+    display: grid;
+    gap: var(--space-5);
+    padding-top: var(--space-2);
+    color: var(--ink-2);
+    font-size: var(--text-lg);
+    line-height: 1.7;
+  }
 
-	.about-info h2 {
-		margin: 0 0 var(--space-md) 0;
-		font-size: var(--text-fluid-2xl);
-		color: var(--text);
-	}
+  .lede {
+    font-family: var(--font-display);
+    font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2rem);
+    font-weight: 420;
+    line-height: 1.3;
+    letter-spacing: -0.015em;
+    color: var(--ink);
+    font-variation-settings: 'SOFT' 100;
+  }
 
-	.about-info p {
-		margin-bottom: var(--space-md);
-		color: var(--text-muted);
-		line-height: var(--leading-relaxed);
-	}
+  .path {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    list-style: none;
+    padding: 0;
+    border-top: 1px solid var(--rule-strong);
+  }
 
-	.about-info p:last-child {
-		margin-bottom: 0;
-	}
+  .step {
+    position: relative;
+    padding: var(--space-5) var(--space-5) var(--space-2) 0;
+  }
 
-	.github-activity-section {
-		margin: var(--space-2xl) 0;
-		text-align: center;
-	}
+  .step + .step {
+    padding-left: var(--space-5);
+    border-left: 1px solid var(--rule);
+  }
 
-	.github-activity-section h3 {
-		font-size: var(--text-fluid-2xl);
-		color: var(--warm);
-		margin-bottom: var(--space-xl);
-	}
+  .step::before {
+    content: '';
+    position: absolute;
+    top: -5px;
+    left: 0;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--paper);
+    border: 1.5px solid var(--ink-3);
+  }
 
-	.github-calendar-container {
-		background: var(--bg-card);
-		border: 1px solid var(--accent-100);
-		border-radius: var(--radius-lg);
-		padding: var(--space-lg);
-		box-shadow: var(--shadow-lg);
-		display: inline-block;
-	}
+  .step + .step::before {
+    left: -5px;
+  }
 
-	.github-calendar {
-		width: 100%;
-		max-width: 800px;
-		height: auto;
-		border-radius: var(--radius-md);
-	}
+  .step:last-child::before {
+    background: var(--accent);
+    border-color: var(--accent);
+    box-shadow: 0 0 0 4px var(--accent-soft);
+  }
 
-	@media (max-width: 768px) {
-		main {
-			padding: var(--space-md);
-		}
+  .step-num {
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    color: var(--ink-3);
+  }
 
-		.section-header p {
-			font-size: var(--text-base);
-		}
+  .step h3 {
+    margin-top: var(--space-3);
+    font-size: var(--text-xl);
+    font-weight: 540;
+  }
 
-		.about-card {
-			padding: var(--space-lg);
-		}
+  .step:last-child h3 {
+    color: var(--accent-ink);
+  }
 
-		.about-card-header {
-			flex-direction: column;
-			align-items: center;
-			text-align: center;
-			gap: var(--space-md);
-		}
+  .step p {
+    margin-top: var(--space-2);
+    font-size: var(--text-sm);
+    line-height: 1.6;
+    color: var(--ink-2);
+  }
 
-		.about-photo {
-			width: 100px;
-			height: 100px;
-			align-self: center;
-		}
+  .activity {
+    padding: clamp(1rem, 0.5rem + 2vw, 2rem);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius-lg);
+    background: var(--paper-raised);
+    overflow-x: auto;
+  }
 
-		.about-info h2 {
-			font-size: var(--text-xl);
-		}
+  .activity img {
+    width: 100%;
+    min-width: 600px;
+    height: auto;
+  }
 
-		.about-info p {
-			font-size: var(--text-sm);
-		}
+  :global([data-theme='dark']) .activity img {
+    filter: invert(1) hue-rotate(180deg) brightness(0.92) contrast(0.95);
+    mix-blend-mode: screen;
+  }
 
-		.github-calendar-container {
-			padding: var(--space-md);
-		}
+  .links {
+    list-style: none;
+    padding: 0;
+    border-top: 1px solid var(--rule-strong);
+  }
 
-		.github-calendar {
-			max-width: 100%;
-		}
-	}
+  .links a {
+    display: grid;
+    grid-template-columns: auto 1fr auto auto;
+    align-items: center;
+    gap: var(--space-4);
+    padding: 1.125rem 0.75rem;
+    margin-inline: -0.75rem;
+    border-bottom: 1px solid var(--rule);
+    border-radius: var(--radius-sm);
+    transition: background-color 0.2s ease;
+  }
 
-	@media (max-width: 480px) {
-		main {
-			padding: var(--space-sm);
-		}
+  .links a:hover {
+    background: var(--paper-sunk);
+  }
 
-		.about-card {
-			padding: var(--space-md);
-		}
+  .link-icon {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    border: 1px solid var(--rule);
+    color: var(--ink-2);
+    transition: color 0.2s ease, border-color 0.2s ease;
+  }
 
-		.about-photo {
-			width: 80px;
-			height: 80px;
-			align-self: center;
-		}
+  .links a:hover .link-icon {
+    color: var(--accent-ink);
+    border-color: color-mix(in srgb, var(--accent) 40%, var(--rule));
+  }
 
-		.about-info h2 {
-			font-size: var(--text-xl);
-		}
+  .link-label {
+    font-family: var(--font-display);
+    font-size: var(--text-xl);
+    font-weight: 520;
+    letter-spacing: -0.015em;
+  }
 
-		.about-info p {
-			font-size: var(--text-sm);
-		}
+  .link-handle {
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+    color: var(--ink-3);
+  }
 
-		.github-calendar-container {
-			padding: var(--space-sm);
-		}
-	}
+  .links :global(.link-arrow) {
+    color: var(--ink-3);
+    transition: transform 0.3s var(--ease-out), color 0.2s ease;
+  }
 
-	@media (prefers-reduced-motion: reduce) {
-		.about-card {
-			transition: none;
-		}
-	}
+  .links a:hover :global(.link-arrow) {
+    color: var(--accent-ink);
+    transform: translate(2px, -2px);
+  }
+
+  @media (max-width: 860px) {
+    .intro {
+      grid-template-columns: 1fr;
+    }
+
+    .portrait {
+      max-width: 420px;
+    }
+
+    .path {
+      grid-template-columns: 1fr;
+      border-top: 0;
+      border-left: 1px solid var(--rule-strong);
+      margin-left: 4px;
+    }
+
+    .step,
+    .step + .step {
+      padding: 0 0 var(--space-6) var(--space-5);
+      border-left: 0;
+    }
+
+    .step::before,
+    .step + .step::before {
+      top: 4px;
+      left: -5px;
+    }
+
+    .step h3 {
+      margin-top: var(--space-1);
+    }
+  }
+
+  @media (max-width: 560px) {
+    .links a {
+      grid-template-columns: auto 1fr auto;
+    }
+
+    .link-handle {
+      grid-column: 2;
+      grid-row: 2;
+      margin-top: -0.75rem;
+      font-size: var(--text-xs);
+      overflow-wrap: anywhere;
+    }
+
+    .links :global(.link-arrow) {
+      grid-column: 3;
+      grid-row: 1 / span 2;
+    }
+  }
 </style>

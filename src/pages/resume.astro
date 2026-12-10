@@ -1,122 +1,138 @@
 ---
-import BaseHead from '../components/BaseHead.astro';
-import Footer from '../components/Footer.astro';
-import Header from '../components/Header.astro';
+import Icon from '../components/Icon.astro';
 import { SITE_TITLE } from '../consts';
+import Page from '../layouts/Page.astro';
 
 export const prerender = true;
 ---
 
-<!doctype html>
-<html lang="en">
-  <head>
-    <BaseHead title={`Resume | ${SITE_TITLE}`} description="Resume for Michelle Mayes — data scientist and AI product engineer building intelligent systems with RAG, LLMs, and modern web stacks." />
-  </head>
-  <body>
-    <Header />
-    <main id="main-content">
-      <div class="resume-header">
-        <h1>Resume</h1>
-        <div class="resume-actions">
-          <a href="#viewer" class="action-link active">View</a>
-          <a href="/resume.pdf" download class="action-link">Download PDF</a>
-        </div>
+<Page
+  title={`Resume | ${SITE_TITLE}`}
+  description="Resume for Michelle Mayes — data scientist and AI product engineer building intelligent systems with RAG, LLMs, and modern web stacks."
+>
+  <div class="container">
+    <header class="page-head head">
+      <div>
+        <span class="kicker reveal">Michelle Mayes</span>
+        <h1 class="reveal" style="--i: 1">Resume</h1>
       </div>
-      <div id="viewer" class="resume-viewer">
-        <iframe src="/resume.pdf" title="Michelle Mayes Resume">
-          <p>Unable to display PDF. <a href="/resume.pdf" download>Download the resume</a>.</p>
-        </iframe>
+      <div class="actions reveal" style="--i: 2">
+        <a class="btn btn-primary" href="/resume.pdf" download="Michelle-Mayes-Resume.pdf">
+          <Icon name="download" size={16} />
+          Download PDF
+        </a>
+        <a class="btn btn-ghost" href="/resume.pdf" target="_blank" rel="noopener">
+          Open in new tab
+          <Icon name="arrowUpRight" size={15} />
+        </a>
       </div>
-    </main>
-    <Footer />
-  </body>
-</html>
+    </header>
+
+    <div class="sheet reveal" style="--i: 3">
+      <iframe src="/resume.pdf#view=FitH" title="Michelle Mayes resume" loading="lazy"></iframe>
+    </div>
+
+    <div class="card">
+      <span class="doc" aria-hidden="true">
+        <Icon name="file" size={28} strokeWidth={1.4} />
+      </span>
+      <p class="card-title">Michelle-Mayes-Resume.pdf</p>
+      <div class="card-actions">
+        <a class="btn btn-primary" href="/resume.pdf" download="Michelle-Mayes-Resume.pdf">
+          <Icon name="download" size={16} />
+          Download PDF
+        </a>
+        <a class="btn btn-ghost" href="/resume.pdf" target="_blank" rel="noopener">
+          Open in new tab
+          <Icon name="arrowUpRight" size={15} />
+        </a>
+      </div>
+    </div>
+  </div>
+</Page>
 
 <style>
-  main {
-    max-width: 900px;
-    margin: 0 auto;
-    padding: var(--space-xl);
-  }
-
-  .resume-header {
+  .head {
     display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
     justify-content: space-between;
-    align-items: center;
-    margin-bottom: var(--space-2xl);
+    gap: var(--space-5);
   }
 
-  h1 {
-    font-family: var(--font-serif);
-    font-size: 2.5rem;
-    font-weight: 600;
-    color: var(--text);
-    margin: 0;
-  }
-
-  .resume-actions {
+  .actions,
+  .card-actions {
     display: flex;
-    gap: var(--space-md);
+    flex-wrap: wrap;
+    gap: 0.625rem;
   }
 
-  .action-link {
-    padding: var(--space-sm) var(--space-lg);
-    font-size: var(--text-sm);
-    font-weight: 500;
-    text-decoration: none;
-    border-radius: 6px;
-    transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
-    color: var(--text-muted);
-    border: 1px solid var(--accent-100);
+  .sheet {
+    padding: clamp(0.5rem, 0.25rem + 1vw, 0.875rem);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius-lg);
+    background: var(--paper-sunk);
+    box-shadow: var(--shadow-lg);
   }
 
-  .action-link:hover,
-  .action-link.active {
-    background: var(--accent);
-    color: white;
-    border-color: var(--accent);
-  }
-
-  .resume-viewer {
-    background: var(--bg-card);
-    border-radius: 12px;
-    box-shadow: var(--shadow-md);
-    overflow: hidden;
-  }
-
-  iframe {
+  .sheet iframe {
+    display: block;
     width: 100%;
-    height: 80vh;
-    border: none;
+    height: 85vh;
+    min-height: 640px;
+    border: 0;
+    border-radius: calc(var(--radius-lg) - 6px);
+    background: #fff;
   }
 
-  @media (max-width: 768px) {
-    main {
-      padding: var(--space-lg);
+  .card {
+    display: none;
+  }
+
+  @media (max-width: 720px) {
+    .actions,
+    .sheet {
+      display: none;
     }
 
-    .resume-header {
+    .card {
+      display: grid;
+      justify-items: center;
+      gap: var(--space-4);
+      padding: var(--space-7) var(--space-5);
+      border: 1px solid var(--rule);
+      border-radius: var(--radius-xl);
+      background: var(--paper-raised);
+      box-shadow: var(--shadow-md);
+      text-align: center;
+    }
+
+    .doc {
+      display: grid;
+      place-items: center;
+      width: 72px;
+      height: 88px;
+      border-radius: 10px 22px 10px 10px;
+      border: 1px solid var(--rule-strong);
+      background: linear-gradient(180deg, var(--paper-raised), var(--paper-sunk));
+      color: var(--accent-ink);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .card-title {
+      font-family: var(--font-mono);
+      font-size: var(--text-sm);
+      color: var(--ink-2);
+    }
+
+    .card-actions {
+      width: 100%;
       flex-direction: column;
-      align-items: flex-start;
-      gap: var(--space-md);
+      margin-top: var(--space-2);
     }
 
-    h1 {
-      font-size: 2rem;
-    }
-
-    iframe {
-      height: 60vh;
-    }
-  }
-
-  @media (max-width: 480px) {
-    main {
-      padding: var(--space-md);
-    }
-
-    h1 {
-      font-size: 1.75rem;
+    .card-actions .btn {
+      width: 100%;
     }
   }
 </style>

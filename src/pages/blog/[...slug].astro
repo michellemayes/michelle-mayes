@@ -1,346 +1,441 @@
 ---
 import { type CollectionEntry, getCollection, render } from 'astro:content';
-import BaseHead from '../../components/BaseHead.astro';
-import Footer from '../../components/Footer.astro';
-import Header from '../../components/Header.astro';
+import Icon from '../../components/Icon.astro';
 import { SITE_TITLE } from '../../consts';
+import Page from '../../layouts/Page.astro';
+import { formatPostDate, readingTime } from '../../lib/reading-time';
 
-// Prerender blog posts as static pages
 export const prerender = true;
 
 export async function getStaticPaths() {
-	const posts = await getCollection('blog');
-	return posts.map((post) => ({
+	const posts = (await getCollection('blog')).sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+	return posts.map((post, index) => ({
 		params: { slug: post.slug },
-		props: post,
+		props: { post, newer: posts[index - 1], older: posts[index + 1] },
 	}));
 }
-type Props = CollectionEntry<'blog'>;
 
-const post = Astro.props;
-const { Content } = await render(post);
+type Props = {
+	post: CollectionEntry<'blog'>;
+	newer?: CollectionEntry<'blog'>;
+	older?: CollectionEntry<'blog'>;
+};
+
+const { post, newer, older } = Astro.props;
+const { Content, headings } = await render(post);
+const toc = headings.filter((heading) => heading.depth === 2);
+const minutes = readingTime(post.body);
+const openingItalic = post.body?.match(/^\s*\*([^*\n]+)\*\s*\n/)?.[1];
+const lede = openingItalic ?? post.data.description;
 
 const blogPostSchema = {
-	"@context": "https://schema.org",
-	"@type": "BlogPosting",
-	"headline": post.data.title,
-	"description": post.data.description,
-	"datePublished": post.data.pubDate.toISOString(),
-	...(post.data.updatedDate && { "dateModified": post.data.updatedDate.toISOString() }),
-	"author": {
-		"@type": "Person",
-		"name": "Michelle Mayes",
-		"url": "https://michellemayes.me",
+	'@context': 'https://schema.org',
+	'@type': 'BlogPosting',
+	headline: post.data.title,
+	description: post.data.description,
+	datePublished: post.data.pubDate.toISOString(),
+	...(post.data.updatedDate && { dateModified: post.data.updatedDate.toISOString() }),
+	author: {
+		'@type': 'Person',
+		name: 'Michelle Mayes',
+		url: 'https://michellemayes.me',
 	},
-	"publisher": {
-		"@type": "Person",
-		"name": "Michelle Mayes",
+	publisher: {
+		'@type': 'Person',
+		name: 'Michelle Mayes',
 	},
-	"mainEntityOfPage": {
-		"@type": "WebPage",
-		"@id": `https://michellemayes.me/blog/${post.slug}/`,
+	mainEntityOfPage: {
+		'@type': 'WebPage',
+		'@id': `https://michellemayes.me/blog/${post.slug}/`,
 	},
 };
 ---
 
-<!doctype html>
-<html lang="en">
-	<head>
-		<BaseHead title={`${post.data.title} - ${SITE_TITLE}`} description={post.data.description} jsonLd={blogPostSchema} />
-	</head>
-	<body>
-		<Header />
-		<main id="main-content">
-			<div class="blog-navigation">
-				<a href="/blog" class="back-to-posts-btn">
-					← Back to Posts
-				</a>
+<Page title={`${post.data.title} - ${SITE_TITLE}`} description={post.data.description} jsonLd={blogPostSchema} type="article">
+	<div class="progress" aria-hidden="true" data-progress></div>
+
+	<article class="container post">
+		<header class="post-head">
+			<a href="/blog" class="back">
+				<Icon name="arrowLeft" size={15} />
+				Writing
+			</a>
+			<p class="kicker">
+				<time datetime={post.data.pubDate.toISOString()}>{formatPostDate(post.data.pubDate)}</time>
+				<span class="dot" aria-hidden="true">·</span>
+				<span>{minutes} min read</span>
+			</p>
+			<h1>{post.data.title}</h1>
+			{lede && <p class="lede">{lede}</p>}
+		</header>
+
+		<div class="layout">
+			<div class:list={['prose blog-post-content', { 'lede-in-body': openingItalic }]} data-post-body>
+				<Content />
 			</div>
-			
-			<article class="blog-post">
-				<header class="blog-post-header">
-					<h1>{post.data.title}</h1>
-					<div class="blog-post-meta">
-						<time datetime={post.data.pubDate.toISOString()}>{new Date(post.data.pubDate).toLocaleDateString()}</time>
-						{post.data.tags && post.data.tags.length > 0 && (
-							<span>• {post.data.tags.join(', ')}</span>
-						)}
-					</div>
-					{post.data.description && (
-						<p class="blog-post-description">{post.data.description}</p>
-					)}
-				</header>
 
-				<div class="blog-post-content">
-					<Content />
+			{toc.length >= 3 && (
+				<aside class="toc" aria-label="On this page">
+					<div class="toc-inner">
+						<p class="toc-label">On this page</p>
+						<ol>
+							{toc.map((heading) => (
+								<li><a href={`#${heading.slug}`} data-toc-link={heading.slug}>{heading.text}</a></li>
+							))}
+						</ol>
+					</div>
+				</aside>
+			)}
+		</div>
+
+		<footer class="post-foot">
+			<div class="author">
+				<img src="/avatar.jpg" alt="" width="56" height="56" loading="lazy" decoding="async" />
+				<div>
+					<p class="author-name">Michelle Mayes</p>
+					<p class="author-bio">
+						Data scientist and AI product engineer building intelligent systems with RAG, LLMs, and modern web stacks.
+						<a href="/about">More about me</a>
+					</p>
 				</div>
+			</div>
 
-				<footer class="author-bio">
-					<img src="/avatar.jpg" alt="Michelle Mayes" class="author-avatar" width="56" height="56" loading="lazy" />
-					<div class="author-info">
-						<strong>Michelle Mayes</strong>
-						<p>Data scientist and AI product engineer building intelligent systems with RAG, LLMs, and modern web stacks. <a href="/about">More about me</a></p>
-					</div>
-				</footer>
-			</article>
-		</main>
-		<Footer />
-	</body>
-</html>
+			{(newer || older) && (
+				<nav class="pager" aria-label="More writing">
+					{older ? (
+						<a class="pager-card" href={`/blog/${older.slug}/`} rel="prev">
+							<span class="pager-dir"><Icon name="arrowLeft" size={14} /> Older</span>
+							<span class="pager-title">{older.data.title}</span>
+						</a>
+					) : <span />}
+					{newer && (
+						<a class="pager-card next" href={`/blog/${newer.slug}/`} rel="next">
+							<span class="pager-dir">Newer <Icon name="arrowRight" size={14} /></span>
+							<span class="pager-title">{newer.data.title}</span>
+						</a>
+					)}
+				</nav>
+			)}
+		</footer>
+	</article>
+</Page>
+
+<script>
+	const bar = document.querySelector<HTMLElement>('[data-progress]');
+	const body = document.querySelector<HTMLElement>('[data-post-body]');
+	if (bar && body) {
+		let queued = false;
+		const update = () => {
+			queued = false;
+			const rect = body.getBoundingClientRect();
+			const total = rect.height - window.innerHeight * 0.6;
+			const progress = total > 0 ? Math.min(1, Math.max(0, -rect.top / total)) : 1;
+			bar.style.transform = `scaleX(${progress})`;
+		};
+		const schedule = () => {
+			if (!queued) {
+				queued = true;
+				requestAnimationFrame(update);
+			}
+		};
+		update();
+		window.addEventListener('scroll', schedule, { passive: true });
+		window.addEventListener('resize', schedule);
+	}
+
+	const links = new Map(
+		[...document.querySelectorAll<HTMLAnchorElement>('[data-toc-link]')].map((link) => [link.dataset.tocLink!, link]),
+	);
+	if (links.size > 0) {
+		const headings = [...links.keys()]
+			.map((id) => document.getElementById(id))
+			.filter((el): el is HTMLElement => Boolean(el));
+		const setActive = (id: string) => {
+			links.forEach((link, key) => {
+				if (key === id) link.setAttribute('aria-current', 'true');
+				else link.removeAttribute('aria-current');
+			});
+		};
+		const sync = () => {
+			const line = window.innerHeight * 0.3;
+			const passed = headings.filter((heading) => heading.getBoundingClientRect().top <= line);
+			const current = passed.at(-1) ?? headings[0];
+			if (current) setActive(current.id);
+		};
+		const observer = new IntersectionObserver(sync, { rootMargin: '0px 0px -70% 0px' });
+		headings.forEach((heading) => observer.observe(heading));
+		sync();
+	}
+</script>
 
 <style>
-  main {
-    width: 100%;
-    max-width: 1200px;
-    margin: 0 auto;
-    padding: var(--space-xl);
-    box-sizing: border-box;
-  }
+	.progress {
+		position: fixed;
+		inset: 0 0 auto;
+		z-index: 60;
+		height: 2px;
+		background: var(--accent);
+		transform: scaleX(0);
+		transform-origin: 0 50%;
+		transition: transform 0.1s linear;
+	}
 
-  .blog-navigation {
-    max-width: 680px;
-    margin: 0 auto var(--space-lg);
-  }
+	.post {
+		--measure: 680px;
+	}
 
-  .back-to-posts-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-sm);
-    padding: var(--space-sm) var(--space-md);
-    background: var(--accent-50);
-    color: var(--accent-dark);
-    text-decoration: none;
-    border-radius: 8px;
-    font-size: var(--text-sm);
-    font-weight: 600;
-    transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
-    border: 1px solid var(--accent-100);
-    min-height: 44px;
-  }
+	.post-head {
+		max-width: var(--measure);
+		margin-inline: auto;
+		padding-block: var(--space-7) var(--space-6);
+		border-bottom: 1px solid var(--rule);
+		margin-bottom: var(--space-7);
+	}
 
-  .back-to-posts-btn:hover {
-    background: var(--accent);
-    color: white;
-    border-color: var(--accent);
-    transform: translateY(-1px);
-    box-shadow: var(--shadow-colored);
-  }
+	.back {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.375rem;
+		min-height: 44px;
+		margin-bottom: var(--space-5);
+		font-size: var(--text-sm);
+		font-weight: 550;
+		color: var(--ink-3);
+		transition: color 0.2s ease;
+	}
 
-  .back-to-posts-btn:active {
-    transform: scale(0.98);
-  }
+	.back :global(svg) {
+		transition: transform 0.25s var(--ease-out);
+	}
 
-  .blog-post {
-    max-width: 680px;
-    margin: 0 auto;
-    padding: var(--space-2xl);
-    background: var(--bg-card);
-    border: 1px solid var(--accent-100);
-    border-radius: 16px;
-    box-shadow: var(--shadow-lg);
-  }
+	.back:hover {
+		color: var(--ink);
+	}
 
-  .blog-post-header {
-    margin-bottom: var(--space-2xl);
-    text-align: center;
-  }
+	.back:hover :global(svg) {
+		transform: translateX(-3px);
+	}
 
-  .blog-post-header h1 {
-    font-family: var(--font-serif);
-    font-size: var(--text-fluid-3xl);
-    font-weight: 700;
-    letter-spacing: var(--tracking-tight);
-    margin-bottom: var(--space-md);
-    color: var(--text);
-    line-height: var(--leading-tight);
-  }
+	.kicker {
+		display: flex;
+		gap: 0.5rem;
+		font-variant-numeric: tabular-nums;
+	}
 
-  .blog-post-meta {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    gap: var(--space-md);
-    margin-bottom: var(--space-md);
-    color: var(--text-muted);
-    font-size: var(--text-sm);
-  }
+	.kicker::after {
+		display: none;
+	}
 
-  .blog-post-description {
-    font-size: var(--text-lg);
-    color: var(--text-muted);
-    font-style: italic;
-    max-width: 600px;
-    margin: 0 auto;
-    line-height: var(--leading-relaxed);
-  }
+	.post-head h1 {
+		margin-top: var(--space-4);
+		font-size: clamp(2.25rem, 1.5rem + 3vw, 3.5rem);
+		font-weight: 520;
+		letter-spacing: -0.03em;
+		line-height: 1.05;
+	}
 
-  .blog-post-content {
-    line-height: var(--leading-relaxed);
-    color: var(--text);
-    font-size: var(--text-lg);
-  }
+	.lede {
+		margin-top: var(--space-5);
+		font-family: var(--font-display);
+		font-style: italic;
+		font-size: clamp(1.1875rem, 1.05rem + 0.5vw, 1.4375rem);
+		line-height: 1.45;
+		color: var(--ink-2);
+		font-variation-settings: 'SOFT' 100;
+	}
 
-  .blog-post-content :global(h2) {
-    font-family: var(--font-serif);
-    color: var(--text);
-    margin-top: var(--space-2xl);
-    margin-bottom: var(--space-md);
-    font-size: var(--text-fluid-2xl);
-  }
+	.layout {
+		position: relative;
+	}
 
-  .blog-post-content :global(h3) {
-    font-family: var(--font-serif);
-    color: var(--text);
-    margin-top: var(--space-xl);
-    margin-bottom: var(--space-sm);
-    font-size: var(--text-fluid-xl);
-  }
+	.prose {
+		max-width: var(--measure);
+		margin-inline: auto;
+	}
 
-  .blog-post-content :global(p) {
-    margin-bottom: 1.5em;
-  }
+	.lede-in-body > :global(p:first-child),
+	.lede-in-body > :global(p:first-child + hr) {
+		display: none;
+	}
 
-  .blog-post-content :global(ul),
-  .blog-post-content :global(ol) {
-    margin-bottom: 1.5em;
-    padding-left: var(--space-xl);
-  }
+	.lede-in-body > :global(p:first-child + hr + *) {
+		margin-top: 0;
+	}
 
-  .blog-post-content :global(li) {
-    margin-bottom: var(--space-sm);
-  }
+	.toc {
+		display: none;
+	}
 
-  .blog-post-content :global(code) {
-    background: var(--accent-50);
-    padding: 2px 6px;
-    border-radius: 4px;
-    font-family: var(--font-mono);
-    font-size: 0.9em;
-    color: var(--accent-dark);
-  }
+	@media (min-width: 1200px) {
+		.toc {
+			display: block;
+			position: absolute;
+			inset: 0 0 0 calc(50% + var(--measure) / 2 + var(--space-7));
+		}
 
-  .blog-post-content :global(pre) {
-    background: var(--text);
-    color: var(--bg);
-    padding: var(--space-lg);
-    border-radius: 12px;
-    overflow-x: auto;
-    margin-bottom: 1.5em;
-  }
+		.toc-inner {
+			position: sticky;
+			top: 6.5rem;
+		}
+	}
 
-  .blog-post-content :global(pre code) {
-    background: none;
-    padding: 0;
-    color: inherit;
-  }
+	.toc-label {
+		font-family: var(--font-mono);
+		font-size: 10.5px;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		color: var(--ink-3);
+	}
 
-  .blog-post-content :global(blockquote) {
-    border-left: 4px solid var(--accent);
-    padding: var(--space-md) var(--space-lg);
-    margin: 1.5em 0;
-    font-style: italic;
-    color: var(--text-muted);
-    background: var(--accent-50);
-    border-radius: 0 8px 8px 0;
-  }
+	.toc ol {
+		list-style: none;
+		margin-top: var(--space-3);
+		padding: 0;
+		border-left: 1px solid var(--rule);
+		max-width: 15rem;
+	}
 
-  .blog-post-content :global(hr) {
-    border: 0;
-    border-top: 1px solid var(--accent-200);
-    margin: 2em 0 2.5em;
-  }
+	.toc a {
+		display: block;
+		margin-left: -1px;
+		padding: 0.375rem 0 0.375rem 0.875rem;
+		border-left: 1px solid transparent;
+		font-size: var(--text-sm);
+		line-height: 1.4;
+		color: var(--ink-3);
+		transition: color 0.2s ease, border-color 0.2s ease;
+	}
 
-  .blog-post-content :global(img) {
-    border-radius: 12px;
-    box-shadow: var(--shadow-md);
-    margin: var(--space-lg) 0;
-  }
+	.toc a:hover {
+		color: var(--ink);
+	}
 
-  .blog-post-content :global(a) {
-    color: var(--accent);
-    text-decoration: underline;
-    text-decoration-color: var(--accent-200);
-    text-underline-offset: 2px;
-    transition: text-decoration-color 0.2s ease;
-  }
+	.toc a[aria-current] {
+		color: var(--ink);
+		border-left-color: var(--accent);
+	}
 
-  .blog-post-content :global(a:hover) {
-    text-decoration-color: var(--accent);
-  }
+	.post-foot {
+		max-width: var(--measure);
+		margin: var(--space-8) auto 0;
+	}
 
-  .author-bio {
-    display: flex;
-    gap: var(--space-md);
-    align-items: center;
-    padding-top: var(--space-xl);
-    margin-top: var(--space-2xl);
-    border-top: 1px solid var(--accent-100);
-  }
+	.author {
+		display: flex;
+		align-items: center;
+		gap: var(--space-4);
+		padding-block: var(--space-6);
+		border-block: 1px solid var(--rule);
+	}
 
-  .author-avatar {
-    border-radius: 50%;
-    flex-shrink: 0;
-  }
+	.author img {
+		width: 56px;
+		height: 56px;
+		border-radius: 50%;
+		object-fit: cover;
+		flex-shrink: 0;
+	}
 
-  .author-info strong {
-    display: block;
-    font-size: var(--text-base);
-    color: var(--text);
-    margin-bottom: var(--space-xs);
-  }
+	.author-name {
+		font-family: var(--font-display);
+		font-size: var(--text-lg);
+		font-weight: 560;
+	}
 
-  .author-info p {
-    margin: 0;
-    font-size: var(--text-sm);
-    color: var(--text-muted);
-    line-height: var(--leading-normal);
-  }
+	.author-bio {
+		margin-top: 0.125rem;
+		font-size: var(--text-sm);
+		color: var(--ink-2);
+		line-height: 1.55;
+	}
 
-  .author-info a {
-    color: var(--accent);
-    text-decoration: none;
-  }
+	.author-bio a {
+		color: var(--ink);
+		text-decoration: underline;
+		text-decoration-color: color-mix(in srgb, var(--accent) 45%, transparent);
+		text-underline-offset: 3px;
+	}
 
-  .author-info a:hover {
-    text-decoration: underline;
-  }
+	.author-bio a:hover {
+		color: var(--accent-ink);
+	}
 
-  @media (max-width: 768px) {
-    main {
-      padding: var(--space-md);
-    }
+	.pager {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: var(--space-4);
+		margin-top: var(--space-6);
+	}
 
-    .blog-post {
-      padding: var(--space-lg);
-    }
+	.pager-card {
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-2);
+		padding: var(--space-5);
+		border: 1px solid var(--rule);
+		border-radius: var(--radius-lg);
+		background: var(--paper-raised);
+		transition: border-color 0.25s ease, box-shadow 0.35s var(--ease-out), transform 0.35s var(--ease-out);
+	}
 
-    .blog-post-description {
-      font-size: var(--text-base);
-    }
+	.pager-card.next {
+		grid-column: 2;
+		text-align: right;
+		align-items: flex-end;
+	}
 
-    .blog-post-meta {
-      flex-direction: column;
-      gap: var(--space-sm);
-    }
+	.pager-card:hover {
+		border-color: var(--rule-strong);
+		box-shadow: var(--shadow-md);
+		transform: translateY(-2px);
+	}
 
-    .blog-post-content {
-      font-size: var(--text-base);
-    }
-  }
+	.pager-dir {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.375rem;
+		font-family: var(--font-mono);
+		font-size: var(--text-xs);
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+		color: var(--ink-3);
+	}
 
-  @media (max-width: 480px) {
-    main {
-      padding: var(--space-sm);
-    }
+	.pager-title {
+		font-family: var(--font-display);
+		font-size: var(--text-lg);
+		font-weight: 540;
+		line-height: 1.25;
+		letter-spacing: -0.015em;
+		color: var(--ink);
+		transition: color 0.2s ease;
+	}
 
-    .blog-post {
-      padding: var(--space-md);
-      border-radius: 12px;
-    }
+	.pager-card:hover .pager-title {
+		color: var(--accent-ink);
+	}
 
-    .back-to-posts-btn {
-      padding: var(--space-sm) var(--space-md);
-      font-size: var(--text-xs);
-    }
-  }
+	@media (max-width: 640px) {
+		.post-head {
+			padding-top: var(--space-5);
+		}
+
+		.pager {
+			grid-template-columns: 1fr;
+		}
+
+		.pager > span:empty {
+			display: none;
+		}
+
+		.pager-card.next {
+			grid-column: auto;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.progress {
+			transition: none;
+		}
+	}
 </style>
