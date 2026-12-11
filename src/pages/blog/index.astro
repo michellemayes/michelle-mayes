@@ -1,91 +1,168 @@
 ---
 import { getCollection } from 'astro:content';
-import Desktop from '../../layouts/Desktop.astro';
-import Window from '../../components/Window.astro';
+import Icon from '../../components/Icon.astro';
 import { SITE_TITLE } from '../../consts';
+import Page from '../../layouts/Page.astro';
 import { formatPostDate, readingTime } from '../../lib/reading-time';
 
 export const prerender = true;
 
-const posts = (await getCollection('blog')).sort(
-  (a, b) => new Date(b.data.pubDate).valueOf() - new Date(a.data.pubDate).valueOf()
-);
+const posts = (await getCollection('blog')).sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
 
-const tagCounts = new Map<string, number>();
-for (const post of posts) {
-  for (const tag of post.data.tags ?? []) tagCounts.set(tag, (tagCounts.get(tag) ?? 0) + 1);
-}
-const tags = [...tagCounts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+const rows = posts.map((post, index) => {
+  const year = post.data.pubDate.getUTCFullYear();
+  const previousYear = posts[index - 1]?.data.pubDate.getUTCFullYear();
+  return { post, year, showYear: year !== previousYear, minutes: readingTime(post.body) };
+});
 ---
 
-<Desktop
-  title={`Blog | ${SITE_TITLE}`}
-  description="Thoughts on shipping fast, AI-assisted development, and building in public from Michelle Mayes."
-  appName="Notes"
->
-  <Window
-    id="app-blog"
-    title="Blog"
-    titleAs="p"
-    route="/blog"
-    appName="Notes"
-    docTitle={`Blog | ${SITE_TITLE}`}
-    meta={`${posts.length} posts`}
-    width={1000}
-    height={700}
-    icon={{ color: 'linear-gradient(160deg, #FDE68A, #F59E0B)', glyph: 'M7 4h10v16H7zM9.5 8h5M9.5 12h5M9.5 16h3' }}
-    primary
-    class="app-blog"
-  >
-  <div class="os-split notes" data-filter-root>
-    <nav class="os-sidebar" aria-label="Filter posts">
-      <p class="os-sidebar-label">Library</p>
-      <button type="button" class="os-sidebar-item" data-filter="" aria-pressed="true">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h6l2 2h8v10H4z" /></svg>
-        All Posts<span class="count">{posts.length}</span>
-      </button>
+<Page title={`Writing | ${SITE_TITLE}`} description="Thoughts on shipping fast, AI-assisted development, and building in public from Michelle Mayes.">
+  <div class="container">
+    <header class="page-head">
+      <span class="kicker"><span class="num">{String(posts.length).padStart(2, '0')}</span> Essays</span>
+      <h1>Writing</h1>
+    </header>
 
-      {tags.length > 0 && <p class="os-sidebar-label">Tags</p>}
-      {tags.map(([tag, count]) => (
-        <button type="button" class="os-sidebar-item" data-filter={tag} aria-pressed="false">
-          <span class="hash" aria-hidden="true">#</span>{tag}<span class="count">{count}</span>
-        </button>
+    <ol class="posts">
+      {rows.map(({ post, year, showYear, minutes }, index) => (
+        <li class="row reveal" style={`--i: ${index}`}>
+          <span class="year" aria-hidden={!showYear}>{showYear ? year : ''}</span>
+          <a href={`/blog/${post.slug}/`} class="entry">
+            <h2 class="title">{post.data.title}</h2>
+            {post.data.description && <p class="description">{post.data.description}</p>}
+            <p class="meta">
+              <time datetime={post.data.pubDate.toISOString()}>{formatPostDate(post.data.pubDate)}</time>
+              <span aria-hidden="true">·</span>
+              <span>{minutes} min read</span>
+              {post.data.tags && post.data.tags.length > 0 && (
+                <span class="tags">{post.data.tags.slice(0, 3).join(', ')}</span>
+              )}
+            </p>
+            <span class="arrow" aria-hidden="true"><Icon name="arrowRight" size={20} /></span>
+          </a>
+        </li>
       ))}
-
-      <p class="os-sidebar-label">Subscribe</p>
-      <a class="os-sidebar-item" href="/rss.xml">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19h.01M5 12a7 7 0 0 1 7 7M5 5a14 14 0 0 1 14 14" /></svg>
-        RSS feed
-      </a>
-    </nav>
-
-    <div class="pane">
-      <header class="pane-head">
-        <h1 class="os-heading">Blog</h1>
-        <p class="os-subtitle">Thoughts on shipping fast, AI-assisted development, and building in public.</p>
-      </header>
-
-      <ul class="post-list">
-        {posts.map((post) => (
-          <li data-filter-tags={(post.data.tags ?? []).join('|')}>
-            <a href={`/blog/${post.slug}/`} class="post">
-              <span class="post-top">
-                <span class="post-title">{post.data.title}</span>
-                <time datetime={post.data.pubDate.toISOString()}>{formatPostDate(post.data.pubDate)}</time>
-              </span>
-              {post.data.description && <span class="post-desc">{post.data.description}</span>}
-              <span class="post-meta">
-                <span class="read">{readingTime(post.body)} min read</span>
-                {(post.data.tags ?? []).slice(0, 3).map((tag: string) => <span class="os-pill">{tag}</span>)}
-              </span>
-            </a>
-          </li>
-        ))}
-      </ul>
-
-      <p class="empty" data-filter-empty hidden>No posts with that tag yet.</p>
-    </div>
+    </ol>
   </div>
-  </Window>
-</Desktop>
+</Page>
 
+<style>
+  .posts {
+    list-style: none;
+    padding: 0;
+    border-top: 1px solid var(--rule);
+  }
+
+  .row {
+    display: grid;
+    grid-template-columns: 8rem 1fr;
+    gap: var(--space-5);
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .year {
+    padding-top: 2.125rem;
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+    color: var(--ink-3);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .entry {
+    position: relative;
+    display: block;
+    padding: var(--space-6) 4rem var(--space-6) 0;
+  }
+
+  .title {
+    font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2.125rem);
+    font-weight: 520;
+    letter-spacing: -0.025em;
+    max-width: 30ch;
+    transition: color 0.25s ease;
+  }
+
+  .description {
+    margin-top: var(--space-3);
+    max-width: 62ch;
+    color: var(--ink-2);
+    font-size: var(--text-base);
+    line-height: 1.6;
+  }
+
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: var(--space-4);
+    font-size: var(--text-sm);
+    color: var(--ink-3);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .tags::before {
+    content: '·';
+    margin-right: 0.5rem;
+  }
+
+  .arrow {
+    position: absolute;
+    top: 50%;
+    right: 0.5rem;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: var(--radius-full);
+    border: 1px solid var(--rule);
+    color: var(--ink-3);
+    transform: translateY(-50%);
+    transition: transform 0.35s var(--ease-out), color 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
+  }
+
+  .entry:hover .title {
+    color: var(--accent-ink);
+  }
+
+  .entry:hover .arrow {
+    color: var(--on-accent);
+    background: var(--accent);
+    border-color: var(--accent);
+    transform: translate(4px, -50%);
+  }
+
+  @media (max-width: 720px) {
+    .row {
+      grid-template-columns: 1fr;
+      gap: 0;
+    }
+
+    .year {
+      padding-top: var(--space-5);
+    }
+
+    .year:empty {
+      display: none;
+    }
+
+    .row:has(.year:not(:empty)) .entry {
+      padding-top: var(--space-2);
+    }
+
+    .entry {
+      padding: var(--space-5) 0;
+    }
+
+    .arrow {
+      display: none;
+    }
+
+    .tags {
+      flex-basis: 100%;
+    }
+
+    .tags::before {
+      display: none;
+    }
+  }
+</style>

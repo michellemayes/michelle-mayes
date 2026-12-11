@@ -1,103 +1,57 @@
-# Michelle Mayes - Personal Website
+# michellemayes.me
 
-This is the source code for my personal website, built with [Astro](https://astro.build) and deployed on [Vercel](https://vercel.com) featuring dynamic GitHub portfolio integration and blog functionality.
+Personal site for Michelle Mayes, built with [Astro](https://astro.build) and deployed on [Vercel](https://vercel.com).
 
-## ✨ Features
+## Pages
 
-- **Dynamic GitHub Portfolio**: Automatically fetches and displays your repositories
-- **Blog System**: Full blog functionality with Markdown/MDX support
-- **Resume Integration**: Embedded PDF viewer with download functionality
-- **Responsive Design**: Mobile-first approach with clean, professional aesthetics
-- **SEO Optimized**: Built-in sitemap, RSS feed, and OpenGraph support
-- **Fast Performance**: 100/100 Lighthouse performance score
-- **Purple Theme**: Professional yet colorful design with purple accents
+| Route | What's there |
+| :-- | :-- |
+| `/` | Hero with live GitHub stats, the open source showcase, the shipping log, and the latest writing |
+| `/projects` | The showcase plus every other public repo, filterable by language |
+| `/blog`, `/blog/[slug]` | Writing, with a table of contents and reading progress on long posts |
+| `/about` | Bio, career path, and GitHub activity |
+| `/resume` | The PDF, inline on desktop and as a download on phones |
 
-## 📁 Project Structure
+`/` and `/projects` render on request with a 5-minute CDN cache, so new repos and star counts appear without a redeploy. Everything else is prerendered.
+
+## Features
+
+- **Light and dark themes.** Follows the system setting until a visitor picks one with the header toggle; the choice is saved and applied before first paint.
+- **Command palette.** <kbd>⌘K</kbd>, <kbd>Ctrl K</kbd> or <kbd>/</kbd> opens search across pages, posts, open source projects and actions (toggle theme, copy email, book a chat, download the resume).
+- **Page transitions.** Cross-document view transitions, no client router.
+- **Resilient GitHub data.** Live data comes from the GitHub API. When it fails, the site falls back to `src/data/projects-snapshot.json` and `src/data/home-snapshot.json`.
+- **Shipping log copy.** With `OPENROUTER_API_KEY` set, repo descriptions are rewritten around the problem each project solves; without it, GitHub descriptions are used.
+
+## Structure
 
 ```
-├── public/
-│   ├── resume.pdf          # Your resume file
-│   └── fonts/              # Custom fonts
-├── src/
-│   ├── components/         # Reusable components
-│   ├── content/
-│   │   └── blog/          # Blog posts (Markdown/MDX)
-│   ├── lib/
-│   │   └── github.ts      # GitHub API integration
-│   ├── pages/             # Site pages
-│   │   ├── index.astro    # Homepage
-│   │   ├── about.astro    # About page
-│   │   ├── projects.astro # GitHub projects
-│   │   ├── resume.astro   # Resume page
-│   │   └── blog/          # Blog pages
-│   ├── styles/
-│   │   └── global.css     # Global styles & theme
-│   └── consts.ts          # Site configuration
-├── docs/                  # Documentation
-└── astro.config.mjs       # Astro configuration
+src/
+├── components/     Header, Footer, Hero, OpenSourceShowcase, ShippingLog, CommandPalette, Icon
+├── content/blog/   Posts (Markdown/MDX)
+├── data/           showcase.ts (curated open source copy) and the GitHub snapshots
+├── layouts/        Page.astro, the shell every page uses
+├── lib/            GitHub, stats, timeline, language colors, icons
+├── pages/
+└── styles/         global.css (tokens, themes, primitives) and prose.css (post typography)
 ```
 
-## 🎨 Design System
+## Design system
 
-### Colors
-- **Primary Purple**: `#8B5CF6`
-- **Purple Dark**: `#7C3AED`
-- **Purple Light**: `#A78BFA`
-- **Accent Colors**: Various purple shades for highlights
+Tokens live at the top of `src/styles/global.css`, with a dark override under `[data-theme='dark']`. Use the tokens rather than raw colors so both themes stay in step.
 
-### Typography
-- **Font**: Inter (Google Fonts)
-- **Headings**: Inter throughout, with Caveat for the sticky note and JetBrains Mono for code
-- **Loading**: fonts are self-hosted with Fontsource (Inter is preloaded) and CSS is inlined into each page
-- **Hierarchy**: Clear heading structure with proper contrast
+- **Type:** Fraunces (display, variable with optical size and soft axes), Inter (UI and body), JetBrains Mono (labels and dates), all self-hosted with Fontsource.
+- **Color:** warm paper and ink neutrals, one iris accent, marigold for stars, and five project hues (`--hue-violet`, `--hue-leaf`, `--hue-amber`, `--hue-rose`, `--hue-sky`).
+- **Primitives:** `.container`, `.section`, `.section-head`, `.page-head`, `.kicker`, `.btn` (`-primary`, `-ghost`), `.text-link`, `.chip`, `.lang-dot`, `.reveal`.
 
-### Desktop OS theme
-The whole site is a Mac-style desktop ("Michelle OS") that behaves like a real OS:
-- **One persistent desktop** (`layouts/Desktop.astro`): every page renders the menu bar, wallpaper, desktop icons, and dock, plus that page's windows
-- **Window manager** (`scripts/window-manager.ts`): links to other pages fetch them and open their windows on the current desktop instead of reloading. Windows can be dragged, focused, closed, minimized into the dock, and zoomed; the URL, tab title, and menu bar app name follow the focused window, and Back/Forward reopen windows. Pages are prefetched on hover
-- **Window** (`components/Window.astro`): the one window component every page uses, so titlebars and traffic lights match everywhere
-- **Menu bar** (`Header.astro`) shows the focused app; **dock** (`Footer.astro`) marks running apps and holds minimized windows
-- **Styles**: `styles/desktop.css` places windows; each app's styles live in `styles/apps/*.css` and load on every page, since any page can open any window. Shared controls (`.mac-btn`, `.os-sidebar`, `.os-pill`, `.app-icon`, ...) are in `global.css`
-- **Apps**: the desktop at `/` (Welcome, Open Source, shipping log, widgets), About (Contacts), Projects (Finder), Blog and posts (Notes), Resume (Preview), and a 404 alert
-- **Phones**: the desktop becomes a scrolling home screen and apps open full screen
-- **Without JavaScript** every page still renders on its own, so links, search engines, and direct visits work
+## Development
 
-## 🔧 Development
+| Command | Action |
+| :-- | :-- |
+| `npm install` | Install dependencies |
+| `npm run dev` | Dev server at `localhost:4321` |
+| `npm run build` | Production build |
+| `npm test` | Run the tests |
 
-### Available Scripts
+Optional environment variables: `GITHUB_TOKEN` (higher rate limits and private repos in the shipping log) and `OPENROUTER_API_KEY`.
 
-| Command                   | Action                                           |
-| :------------------------ | :----------------------------------------------- |
-| `npm install`             | Install dependencies                             |
-| `npm run dev`             | Start dev server at `localhost:4321`            |
-| `npm run build`           | Build for production to `./dist/`                |
-| `npm run preview`         | Preview production build locally                 |
-| `npm run astro ...`       | Run Astro CLI commands                          |
-
-### GitHub API Integration
-
-The site automatically fetches your GitHub repositories at build time. No authentication is required for public repos, but you can add a `GITHUB_TOKEN` environment variable for higher rate limits.
-
-**Rate Limits:**
-- Without token: 60 requests/hour
-- With token: 5,000 requests/hour
-
-## 📚 Technology Stack
-
-- **Framework**: [Astro](https://astro.build/)
-- **Styling**: CSS with custom properties
-- **Content**: Markdown/MDX with Content Collections
-- **Deployment**: Vercel (configured)
-- **API**: GitHub REST API
-- **Performance**: 100/100 Lighthouse score
-
-## 🤝 Contributing
-
-This is a personal website template. Feel free to fork and customize for your own use!
-
-## 🙏 Credits
-
-- **Original Template**: [Astro Blog Starter](https://github.com/withastro/astro)
-- **Design Inspiration**: [Bear Blog](https://github.com/HermanMartinus/bearblog/)
-- **Icons**: Custom SVG icons
-- **Fonts**: Inter font family
+To add a project to the showcase, add an entry to `SHOWCASE` in `src/data/showcase.ts`. Star counts come from GitHub; only the copy lives there.

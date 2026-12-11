@@ -1,110 +1,441 @@
 ---
 import { type CollectionEntry, getCollection, render } from 'astro:content';
-import Desktop from '../../layouts/Desktop.astro';
-import Window from '../../components/Window.astro';
+import Icon from '../../components/Icon.astro';
 import { SITE_TITLE } from '../../consts';
+import Page from '../../layouts/Page.astro';
 import { formatPostDate, readingTime } from '../../lib/reading-time';
 
-// Prerender blog posts as static pages
 export const prerender = true;
 
 export async function getStaticPaths() {
-	const posts = await getCollection('blog');
-	return posts.map((post) => ({
+	const posts = (await getCollection('blog')).sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+	return posts.map((post, index) => ({
 		params: { slug: post.slug },
-		props: post,
+		props: { post, newer: posts[index - 1], older: posts[index + 1] },
 	}));
 }
-type Props = CollectionEntry<'blog'>;
 
-const post = Astro.props;
-const { Content } = await render(post);
+type Props = {
+	post: CollectionEntry<'blog'>;
+	newer?: CollectionEntry<'blog'>;
+	older?: CollectionEntry<'blog'>;
+};
+
+const { post, newer, older } = Astro.props;
+const { Content, headings } = await render(post);
+const toc = headings.filter((heading) => heading.depth === 2);
 const minutes = readingTime(post.body);
+const openingItalic = post.body?.match(/^\s*\*([^*\n]+)\*\s*\n/)?.[1];
+const lede = openingItalic ?? post.data.description;
 
 const blogPostSchema = {
-	"@context": "https://schema.org",
-	"@type": "BlogPosting",
-	"headline": post.data.title,
-	"description": post.data.description,
-	"datePublished": post.data.pubDate.toISOString(),
-	...(post.data.updatedDate && { "dateModified": post.data.updatedDate.toISOString() }),
-	"author": {
-		"@type": "Person",
-		"name": "Michelle Mayes",
-		"url": "https://michellemayes.me",
+	'@context': 'https://schema.org',
+	'@type': 'BlogPosting',
+	headline: post.data.title,
+	description: post.data.description,
+	datePublished: post.data.pubDate.toISOString(),
+	...(post.data.updatedDate && { dateModified: post.data.updatedDate.toISOString() }),
+	author: {
+		'@type': 'Person',
+		name: 'Michelle Mayes',
+		url: 'https://michellemayes.me',
 	},
-	"publisher": {
-		"@type": "Person",
-		"name": "Michelle Mayes",
+	publisher: {
+		'@type': 'Person',
+		name: 'Michelle Mayes',
 	},
-	"mainEntityOfPage": {
-		"@type": "WebPage",
-		"@id": `https://michellemayes.me/blog/${post.slug}/`,
+	mainEntityOfPage: {
+		'@type': 'WebPage',
+		'@id': `https://michellemayes.me/blog/${post.slug}/`,
 	},
 };
 ---
 
-<Desktop
-  title={`${post.data.title} - ${SITE_TITLE}`}
-  description={post.data.description}
-  jsonLd={blogPostSchema}
-  appName="Notes"
->
-  <Window
-    id={`post-${post.slug}`}
-    title={post.data.title}
-    titleAs="p"
-    route={`/blog/${post.slug}`}
-    appName="Notes"
-    docTitle={`${post.data.title} - ${SITE_TITLE}`}
-    meta={`${minutes} min read`}
-    width={840}
-    height={880}
-    icon={{ color: 'linear-gradient(160deg, #FDE68A, #F59E0B)', glyph: 'M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6' }}
-    primary
-    class="app-post"
-  >
-	<div class="win-toolbar" slot="toolbar">
-		<a href="/blog" class="mac-btn">
-			<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6" /></svg>
-			All posts
-		</a>
-		<span class="spacer"></span>
-		<span class="toolbar-tags">
-			{(post.data.tags ?? []).map((tag: string) => <span class="os-pill">{tag}</span>)}
-		</span>
-	</div>
+<Page title={`${post.data.title} - ${SITE_TITLE}`} description={post.data.description} jsonLd={blogPostSchema} type="article">
+	<div class="progress" aria-hidden="true" data-progress></div>
 
-	<div class="canvas">
-		<article class="blog-post">
-			<header class="blog-post-header">
-				<p class="blog-post-meta">
-					<time datetime={post.data.pubDate.toISOString()}>{formatPostDate(post.data.pubDate)}</time>
-					<span aria-hidden="true">·</span>
-					<span>{minutes} min read</span>
-				</p>
-				<h1>{post.data.title}</h1>
-				{post.data.description && (
-					<p class="blog-post-description">{post.data.description}</p>
-				)}
-			</header>
+	<article class="container post">
+		<header class="post-head">
+			<a href="/blog" class="back">
+				<Icon name="arrowLeft" size={15} />
+				Writing
+			</a>
+			<p class="kicker">
+				<time datetime={post.data.pubDate.toISOString()}>{formatPostDate(post.data.pubDate)}</time>
+				<span class="dot" aria-hidden="true">·</span>
+				<span>{minutes} min read</span>
+			</p>
+			<h1>{post.data.title}</h1>
+			{lede && <p class="lede">{lede}</p>}
+		</header>
 
-			<div class="blog-post-content">
+		<div class="layout">
+			<div class:list={['prose blog-post-content', { 'lede-in-body': openingItalic }]} data-post-body>
 				<Content />
 			</div>
 
-			<footer class="author-bio">
-				<img src="/avatar.jpg" alt="Michelle Mayes" class="author-avatar" width="56" height="56" loading="lazy" />
-				<div class="author-info">
-					<strong>Michelle Mayes</strong>
-					<p>Data scientist and AI product engineer building intelligent systems with RAG, LLMs, and modern web stacks.</p>
+			{toc.length >= 3 && (
+				<aside class="toc" aria-label="On this page">
+					<div class="toc-inner">
+						<p class="toc-label">On this page</p>
+						<ol>
+							{toc.map((heading) => (
+								<li><a href={`#${heading.slug}`} data-toc-link={heading.slug}>{heading.text}</a></li>
+							))}
+						</ol>
+					</div>
+				</aside>
+			)}
+		</div>
+
+		<footer class="post-foot">
+			<div class="author">
+				<img src="/avatar.jpg" alt="" width="56" height="56" loading="lazy" decoding="async" />
+				<div>
+					<p class="author-name">Michelle Mayes</p>
+					<p class="author-bio">
+						Data scientist and AI product engineer building intelligent systems with RAG, LLMs, and modern web stacks.
+						<a href="/about">More about me</a>
+					</p>
 				</div>
-				<div class="author-actions">
-					<a class="mac-btn" href="/about">About me</a>
-					<a class="mac-btn primary" href="https://calendar.app.google/yYSHV4KQ4zJsxkdt5" target="_blank" rel="noopener noreferrer">Schedule a chat</a>
-				</div>
-			</footer>
-		</article>
-	</div>
-  </Window>
-</Desktop>
+			</div>
+
+			{(newer || older) && (
+				<nav class="pager" aria-label="More writing">
+					{older ? (
+						<a class="pager-card" href={`/blog/${older.slug}/`} rel="prev">
+							<span class="pager-dir"><Icon name="arrowLeft" size={14} /> Older</span>
+							<span class="pager-title">{older.data.title}</span>
+						</a>
+					) : <span />}
+					{newer && (
+						<a class="pager-card next" href={`/blog/${newer.slug}/`} rel="next">
+							<span class="pager-dir">Newer <Icon name="arrowRight" size={14} /></span>
+							<span class="pager-title">{newer.data.title}</span>
+						</a>
+					)}
+				</nav>
+			)}
+		</footer>
+	</article>
+</Page>
+
+<script>
+	const bar = document.querySelector<HTMLElement>('[data-progress]');
+	const body = document.querySelector<HTMLElement>('[data-post-body]');
+	if (bar && body) {
+		let queued = false;
+		const update = () => {
+			queued = false;
+			const rect = body.getBoundingClientRect();
+			const total = rect.height - window.innerHeight * 0.6;
+			const progress = total > 0 ? Math.min(1, Math.max(0, -rect.top / total)) : 1;
+			bar.style.transform = `scaleX(${progress})`;
+		};
+		const schedule = () => {
+			if (!queued) {
+				queued = true;
+				requestAnimationFrame(update);
+			}
+		};
+		update();
+		window.addEventListener('scroll', schedule, { passive: true });
+		window.addEventListener('resize', schedule);
+	}
+
+	const links = new Map(
+		[...document.querySelectorAll<HTMLAnchorElement>('[data-toc-link]')].map((link) => [link.dataset.tocLink!, link]),
+	);
+	if (links.size > 0) {
+		const headings = [...links.keys()]
+			.map((id) => document.getElementById(id))
+			.filter((el): el is HTMLElement => Boolean(el));
+		const setActive = (id: string) => {
+			links.forEach((link, key) => {
+				if (key === id) link.setAttribute('aria-current', 'true');
+				else link.removeAttribute('aria-current');
+			});
+		};
+		const sync = () => {
+			const line = window.innerHeight * 0.3;
+			const passed = headings.filter((heading) => heading.getBoundingClientRect().top <= line);
+			const current = passed.at(-1) ?? headings[0];
+			if (current) setActive(current.id);
+		};
+		const observer = new IntersectionObserver(sync, { rootMargin: '0px 0px -70% 0px' });
+		headings.forEach((heading) => observer.observe(heading));
+		sync();
+	}
+</script>
+
+<style>
+	.progress {
+		position: fixed;
+		inset: 0 0 auto;
+		z-index: 60;
+		height: 2px;
+		background: var(--accent);
+		transform: scaleX(0);
+		transform-origin: 0 50%;
+		transition: transform 0.1s linear;
+	}
+
+	.post {
+		--measure: 680px;
+	}
+
+	.post-head {
+		max-width: var(--measure);
+		margin-inline: auto;
+		padding-block: var(--space-7) var(--space-6);
+		border-bottom: 1px solid var(--rule);
+		margin-bottom: var(--space-7);
+	}
+
+	.back {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.375rem;
+		min-height: 44px;
+		margin-bottom: var(--space-5);
+		font-size: var(--text-sm);
+		font-weight: 550;
+		color: var(--ink-3);
+		transition: color 0.2s ease;
+	}
+
+	.back :global(svg) {
+		transition: transform 0.25s var(--ease-out);
+	}
+
+	.back:hover {
+		color: var(--ink);
+	}
+
+	.back:hover :global(svg) {
+		transform: translateX(-3px);
+	}
+
+	.kicker {
+		display: flex;
+		gap: 0.5rem;
+		font-variant-numeric: tabular-nums;
+	}
+
+	.kicker::after {
+		display: none;
+	}
+
+	.post-head h1 {
+		margin-top: var(--space-4);
+		font-size: clamp(2.25rem, 1.5rem + 3vw, 3.5rem);
+		font-weight: 520;
+		letter-spacing: -0.03em;
+		line-height: 1.05;
+	}
+
+	.lede {
+		margin-top: var(--space-5);
+		font-family: var(--font-display);
+		font-style: italic;
+		font-size: clamp(1.1875rem, 1.05rem + 0.5vw, 1.4375rem);
+		line-height: 1.45;
+		color: var(--ink-2);
+		font-variation-settings: 'SOFT' 100;
+	}
+
+	.layout {
+		position: relative;
+	}
+
+	.prose {
+		max-width: var(--measure);
+		margin-inline: auto;
+	}
+
+	.lede-in-body > :global(p:first-child),
+	.lede-in-body > :global(p:first-child + hr) {
+		display: none;
+	}
+
+	.lede-in-body > :global(p:first-child + hr + *) {
+		margin-top: 0;
+	}
+
+	.toc {
+		display: none;
+	}
+
+	@media (min-width: 1200px) {
+		.toc {
+			display: block;
+			position: absolute;
+			inset: 0 0 0 calc(50% + var(--measure) / 2 + var(--space-7));
+		}
+
+		.toc-inner {
+			position: sticky;
+			top: 6.5rem;
+		}
+	}
+
+	.toc-label {
+		font-family: var(--font-mono);
+		font-size: 10.5px;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		color: var(--ink-3);
+	}
+
+	.toc ol {
+		list-style: none;
+		margin-top: var(--space-3);
+		padding: 0;
+		border-left: 1px solid var(--rule);
+		max-width: 15rem;
+	}
+
+	.toc a {
+		display: block;
+		margin-left: -1px;
+		padding: 0.375rem 0 0.375rem 0.875rem;
+		border-left: 1px solid transparent;
+		font-size: var(--text-sm);
+		line-height: 1.4;
+		color: var(--ink-3);
+		transition: color 0.2s ease, border-color 0.2s ease;
+	}
+
+	.toc a:hover {
+		color: var(--ink);
+	}
+
+	.toc a[aria-current] {
+		color: var(--ink);
+		border-left-color: var(--accent);
+	}
+
+	.post-foot {
+		max-width: var(--measure);
+		margin: var(--space-8) auto 0;
+	}
+
+	.author {
+		display: flex;
+		align-items: center;
+		gap: var(--space-4);
+		padding-block: var(--space-6);
+		border-block: 1px solid var(--rule);
+	}
+
+	.author img {
+		width: 56px;
+		height: 56px;
+		border-radius: 50%;
+		object-fit: cover;
+		flex-shrink: 0;
+	}
+
+	.author-name {
+		font-family: var(--font-display);
+		font-size: var(--text-lg);
+		font-weight: 560;
+	}
+
+	.author-bio {
+		margin-top: 0.125rem;
+		font-size: var(--text-sm);
+		color: var(--ink-2);
+		line-height: 1.55;
+	}
+
+	.author-bio a {
+		color: var(--ink);
+		text-decoration: underline;
+		text-decoration-color: color-mix(in srgb, var(--accent) 45%, transparent);
+		text-underline-offset: 3px;
+	}
+
+	.author-bio a:hover {
+		color: var(--accent-ink);
+	}
+
+	.pager {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: var(--space-4);
+		margin-top: var(--space-6);
+	}
+
+	.pager-card {
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-2);
+		padding: var(--space-5);
+		border: 1px solid var(--rule);
+		border-radius: var(--radius-lg);
+		background: var(--paper-raised);
+		transition: border-color 0.25s ease, box-shadow 0.35s var(--ease-out), transform 0.35s var(--ease-out);
+	}
+
+	.pager-card.next {
+		grid-column: 2;
+		text-align: right;
+		align-items: flex-end;
+	}
+
+	.pager-card:hover {
+		border-color: var(--rule-strong);
+		box-shadow: var(--shadow-md);
+		transform: translateY(-2px);
+	}
+
+	.pager-dir {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.375rem;
+		font-family: var(--font-mono);
+		font-size: var(--text-xs);
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+		color: var(--ink-3);
+	}
+
+	.pager-title {
+		font-family: var(--font-display);
+		font-size: var(--text-lg);
+		font-weight: 540;
+		line-height: 1.25;
+		letter-spacing: -0.015em;
+		color: var(--ink);
+		transition: color 0.2s ease;
+	}
+
+	.pager-card:hover .pager-title {
+		color: var(--accent-ink);
+	}
+
+	@media (max-width: 640px) {
+		.post-head {
+			padding-top: var(--space-5);
+		}
+
+		.pager {
+			grid-template-columns: 1fr;
+		}
+
+		.pager > span:empty {
+			display: none;
+		}
+
+		.pager-card.next {
+			grid-column: auto;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.progress {
+			transition: none;
+		}
+	}
+</style>

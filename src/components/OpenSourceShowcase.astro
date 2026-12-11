@@ -1,0 +1,387 @@
+---
+import { SHOWCASE_ICONS, type ShowcaseProject } from '../data/showcase';
+import Icon from './Icon.astro';
+
+interface Props {
+  projects: ShowcaseProject[];
+}
+
+const { projects } = Astro.props;
+const [spotlight, ...rest] = projects;
+
+function prettyHost(url: string): string {
+  try {
+    return new URL(url).host.replace(/^www\./, '');
+  } catch {
+    return 'Live site';
+  }
+}
+---
+
+{spotlight && (
+  <div class="showcase">
+    <article class="spotlight" style={`--hue: var(--hue-${spotlight.hue})`}>
+      <div class="spotlight-body">
+        <p class="rank">Most starred</p>
+        <h3 class="spotlight-name">
+          <a href={spotlight.url} target="_blank" rel="noopener noreferrer">{spotlight.name}</a>
+        </h3>
+        <p class="tagline">{spotlight.tagline}</p>
+        <p class="pitch">{spotlight.pitch}</p>
+        <div class="actions">
+          {spotlight.homepage && (
+            <a class="btn btn-primary" href={spotlight.homepage} target="_blank" rel="noopener noreferrer">
+              {prettyHost(spotlight.homepage)}
+              <Icon name="arrowUpRight" size={15} />
+            </a>
+          )}
+          <a class="btn btn-ghost" href={spotlight.url} target="_blank" rel="noopener noreferrer">
+            <Icon name="github" size={15} />
+            Source
+          </a>
+        </div>
+      </div>
+      <div class="spotlight-art" aria-hidden="true">
+        <svg class="art-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="0.6" stroke-linecap="round" stroke-linejoin="round" set:html={SHOWCASE_ICONS[spotlight.icon]} />
+        <div class="art-stat">
+          <span class="art-num">{spotlight.stars}</span>
+          <span class="art-label">
+            <Icon name="star" size={12} fill />
+            stars{spotlight.forks > 0 && ` · ${spotlight.forks} fork${spotlight.forks === 1 ? '' : 's'}`}
+          </span>
+        </div>
+        <p class="art-stack">{spotlight.stack.join(' · ')}</p>
+      </div>
+    </article>
+
+    {rest.length > 0 && (
+      <ul class="grid">
+        {rest.map((project) => (
+          <li>
+            <article class="card" style={`--hue: var(--hue-${project.hue})`}>
+              <div class="card-top">
+                <span class="glyph" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" set:html={SHOWCASE_ICONS[project.icon]} />
+                </span>
+                {project.stars > 0 && (
+                  <span class="stars" title={`${project.stars} GitHub stars`}>
+                    <Icon name="star" size={12} fill />
+                    {project.stars}<span class="sr-only"> stars</span>
+                  </span>
+                )}
+              </div>
+              <h3 class="card-name">
+                <a href={project.url} target="_blank" rel="noopener noreferrer" class="stretched">{project.name}</a>
+              </h3>
+              <p class="tagline">{project.tagline}</p>
+              <p class="pitch">{project.pitch}</p>
+              <div class="card-foot">
+                <span class="stack">{project.stack.join(' · ')}</span>
+                {project.homepage ? (
+                  <a class="live" href={project.homepage} target="_blank" rel="noopener noreferrer">
+                    Try it <Icon name="arrowUpRight" size={13} />
+                  </a>
+                ) : (
+                  <span class="live" aria-hidden="true"><Icon name="arrowUpRight" size={15} /></span>
+                )}
+              </div>
+            </article>
+          </li>
+        ))}
+      </ul>
+    )}
+  </div>
+)}
+
+<style>
+  .showcase {
+    display: grid;
+    gap: var(--space-5);
+  }
+
+  .spotlight {
+    display: grid;
+    grid-template-columns: 1.25fr 1fr;
+    border: 1px solid var(--rule);
+    border-radius: var(--radius-xl);
+    background: var(--paper-raised);
+    box-shadow: var(--shadow-sm);
+    overflow: hidden;
+  }
+
+  .spotlight-body {
+    padding: clamp(1.75rem, 1rem + 3vw, 3.25rem);
+  }
+
+  .rank {
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--hue);
+  }
+
+  .spotlight-name {
+    margin-top: var(--space-3);
+    font-size: clamp(2rem, 1.4rem + 2.4vw, 3rem);
+    font-weight: 520;
+    letter-spacing: -0.03em;
+  }
+
+  .spotlight-name a:hover,
+  .card-name a:hover {
+    color: var(--hue);
+  }
+
+  .tagline {
+    margin-top: var(--space-2);
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: var(--text-lg);
+    line-height: 1.4;
+    color: var(--hue);
+    font-variation-settings: 'SOFT' 100;
+  }
+
+  .pitch {
+    margin-top: var(--space-4);
+    max-width: 46ch;
+    color: var(--ink-2);
+    font-size: var(--text-base);
+    line-height: 1.65;
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.625rem;
+    margin-top: var(--space-6);
+  }
+
+  .spotlight-art {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: clamp(1.75rem, 1rem + 3vw, 3rem);
+    background:
+      radial-gradient(120% 90% at 100% 0%, color-mix(in srgb, var(--hue) 16%, transparent), transparent 60%),
+      color-mix(in srgb, var(--hue) 6%, var(--paper-raised));
+    border-left: 1px solid var(--rule);
+    color: var(--hue);
+    isolation: isolate;
+  }
+
+  .spotlight-art::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background-image:
+      linear-gradient(color-mix(in srgb, var(--hue) 10%, transparent) 1px, transparent 1px),
+      linear-gradient(90deg, color-mix(in srgb, var(--hue) 10%, transparent) 1px, transparent 1px);
+    background-size: 28px 28px;
+    mask-image: radial-gradient(90% 80% at 70% 30%, #000, transparent 75%);
+  }
+
+  .art-icon {
+    position: absolute;
+    top: 50%;
+    right: -6%;
+    width: 72%;
+    height: auto;
+    opacity: 0.22;
+    transform: translateY(-50%) rotate(-8deg);
+    transition: transform 1.2s var(--ease-out);
+  }
+
+  .spotlight:hover .art-icon {
+    transform: translateY(-50%) rotate(0deg) scale(1.04);
+  }
+
+  .art-stat {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .art-num {
+    font-family: var(--font-display);
+    font-size: clamp(4.5rem, 3rem + 6vw, 8rem);
+    font-weight: 400;
+    line-height: 0.9;
+    letter-spacing: -0.05em;
+    color: var(--ink);
+    font-variant-numeric: lining-nums;
+    font-variation-settings: 'SOFT' 100, 'opsz' 144;
+  }
+
+  .art-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    margin-top: var(--space-3);
+    font-size: var(--text-sm);
+    color: var(--ink-2);
+  }
+
+  .art-label :global(svg) {
+    color: var(--marigold);
+  }
+
+  .art-stack {
+    margin-top: var(--space-7);
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    color: var(--ink-2);
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--space-5);
+    list-style: none;
+    padding: 0;
+  }
+
+  .card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    padding: var(--space-5);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius-lg);
+    background: var(--paper-raised);
+    transition: border-color 0.25s ease, box-shadow 0.35s var(--ease-out), transform 0.35s var(--ease-out);
+  }
+
+  .card:hover {
+    border-color: color-mix(in srgb, var(--hue) 40%, var(--rule));
+    box-shadow: var(--shadow-md);
+    transform: translateY(-2px);
+  }
+
+  .card-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: var(--space-5);
+  }
+
+  .glyph {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 11px;
+    background: color-mix(in srgb, var(--hue) 11%, var(--paper-raised));
+    color: var(--hue);
+    transition: transform 0.5s var(--ease-out);
+  }
+
+  .glyph svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  .card:hover .glyph {
+    transform: rotate(-6deg) scale(1.06);
+  }
+
+  .stars {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3125rem;
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    color: var(--ink-2);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .stars :global(svg) {
+    color: var(--marigold);
+  }
+
+  .card-name {
+    font-size: var(--text-xl);
+    font-weight: 560;
+  }
+
+  .stretched::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+  }
+
+  .card .tagline {
+    font-size: var(--text-base);
+    margin-top: 0.25rem;
+  }
+
+  .card .pitch {
+    flex: 1;
+    margin-top: var(--space-3);
+    font-size: var(--text-sm);
+  }
+
+  .card-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    margin-top: var(--space-5);
+    padding-top: var(--space-4);
+    border-top: 1px solid var(--rule);
+  }
+
+  .stack {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    color: var(--ink-3);
+  }
+
+  .live {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    font-size: var(--text-sm);
+    font-weight: 600;
+    color: var(--ink-3);
+    white-space: nowrap;
+    transition: color 0.2s ease, transform 0.25s var(--ease-out);
+  }
+
+  a.live {
+    color: var(--hue);
+  }
+
+  .card:hover .live {
+    transform: translate(2px, -2px);
+  }
+
+  @media (max-width: 960px) {
+    .grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (max-width: 720px) {
+    .spotlight {
+      grid-template-columns: 1fr;
+    }
+
+    .spotlight-art {
+      order: -1;
+      min-height: 220px;
+      border-left: 0;
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

@@ -1,115 +1,386 @@
 ---
 import { Image } from 'astro:assets';
-import Desktop from '../layouts/Desktop.astro';
-import Window from '../components/Window.astro';
-import { SITE_TITLE, SOCIAL_LINKS } from '../consts';
+import Icon from '../components/Icon.astro';
+import { EMAIL, GITHUB_USERNAME, LOCATION, SITE_TITLE, SOCIAL_LINKS } from '../consts';
+import Page from '../layouts/Page.astro';
 import aboutPhoto from '../../public/about-photo.jpg';
 
-// Prerender this page as static
 export const prerender = true;
 
-const CALENDAR_URL = 'https://calendar.app.google/yYSHV4KQ4zJsxkdt5';
-
-const details = [
-	{ label: 'Based in', value: 'Austin, TX' },
-	{ label: 'Background', value: 'Data Science, Policy, AdTech' },
-	{ label: 'Builds', value: 'AI tools, web apps, Mac apps' },
-	{ label: 'Works best with', value: 'High-velocity teams' },
+const path = [
+  { stage: 'Music', line: 'Skill is built through deliberate, daily practice — not talent, not inspiration.' },
+  { stage: 'Public policy', line: 'Communication and statistical rigor: making complex analysis understandable to the people who act on it.' },
+  { stage: 'Data science & AdTech', line: 'Working smarter: automate repetitive tasks and invest in tooling that pays dividends.' },
+  { stage: 'AI product engineering', line: 'Improving developer workflows with AI and sharing what works.' },
 ];
 
-const socials = [
-	{ href: SOCIAL_LINKS.github, label: 'GitHub', glyph: 'M9 19c-4 1-4-2-6-2m12 4v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1-.3-3.4 1.3a11.6 11.6 0 0 0-6 0C6.8 2.8 5.8 3.1 5.8 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4.4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21' },
-	{ href: SOCIAL_LINKS.linkedin, label: 'LinkedIn', glyph: 'M7 10v8M7 6.5v.01M11 18v-4.5a2.5 2.5 0 0 1 5 0V18M11 10v8' },
-	{ href: SOCIAL_LINKS.twitter, label: 'X', glyph: 'M4 4l16 16M20 4L4 20' },
-	{ href: SOCIAL_LINKS.email, label: 'Email', glyph: 'M4 6h16v12H4zM4 7l8 6 8-6' },
-];
+const elsewhere = [
+  { label: 'GitHub', handle: `github.com/${GITHUB_USERNAME}`, href: SOCIAL_LINKS.github, icon: 'github' },
+  { label: 'LinkedIn', handle: 'in/michellejmayes', href: SOCIAL_LINKS.linkedin, icon: 'linkedin' },
+  { label: 'Threads', handle: '@michelleisatwin', href: SOCIAL_LINKS.threads, icon: 'threads' },
+  { label: 'X', handle: '@michellejmayes', href: SOCIAL_LINKS.twitter, icon: 'x' },
+  { label: 'Email', handle: EMAIL, href: SOCIAL_LINKS.email, icon: 'mail' },
+] as const;
 ---
 
-<Desktop
-  title={`About - ${SITE_TITLE}`}
+<Page
+  title={`About | ${SITE_TITLE}`}
   description="Full-stack builder at the intersection of AI and product development, based in Austin, TX."
-  appName="Contacts"
 >
-  <Window
-    id="app-about"
-    title="About Me"
-    titleAs="p"
-    route="/about"
-    appName="Contacts"
-    docTitle={`About - ${SITE_TITLE}`}
-    width={1000}
-    height={760}
-    icon={{ color: 'linear-gradient(160deg, #F0ABFC, #A21CAF)', glyph: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm-7 8a7 7 0 0 1 14 0' }}
-    primary
-    class="app-about"
-  >
-	<div class="card">
-		<aside class="profile">
-			<Image src={aboutPhoto} alt="Michelle Mayes" class="photo" width={160} height={160} loading="eager" />
-			<h1 class="name">Michelle Mayes</h1>
-			<p class="role">Full-Stack Builder &amp; AI Product Engineer</p>
-			<div class="actions">
-				<a class="mac-btn primary" href={CALENDAR_URL} target="_blank" rel="noopener noreferrer">Schedule a chat</a>
-				<a class="mac-btn" href="/resume">Resume</a>
-			</div>
-			<ul class="socials" aria-label="Elsewhere">
-				{socials.map((social) => (
-					<li>
-						<a
-							href={social.href}
-							aria-label={social.label}
-							title={social.label}
-							target={social.href.startsWith('http') ? '_blank' : undefined}
-							rel={social.href.startsWith('http') ? 'noopener noreferrer' : undefined}
-						>
-							<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={social.glyph} /></svg>
-						</a>
-					</li>
-				))}
-			</ul>
-		</aside>
+  <div class="container">
+    <header class="page-head">
+      <span class="kicker reveal">About</span>
+      <h1 class="reveal" style="--i: 1">I build practical products at the intersection of <em>AI and web development.</em></h1>
+    </header>
 
-		<div class="content">
-			<section aria-labelledby="bio-title">
-				<h2 class="os-section-title" id="bio-title">Bio</h2>
-				<div class="os-group bio">
-					<p>
-						I build practical products at the intersection of AI and web development, with a strong bias toward shipping quickly and learning in public.
-					</p>
-					<p>
-						My background spans Data Science, Policy, and AdTech, and I bring that product perspective into modern full-stack work: clear problem framing, fast iteration, and outcome-focused decisions.
-					</p>
-					<p>
-						Right now I am focused on opportunities where I can build with high-velocity teams, improve developer workflows with AI, and share what works through writing and talks.
-					</p>
-				</div>
-			</section>
+    <section class="intro">
+      <figure class="portrait reveal" style="--i: 2">
+        <Image src={aboutPhoto} alt="Michelle Mayes" width={720} height={693} loading="eager" />
+        <figcaption>{LOCATION.city}</figcaption>
+      </figure>
+      <div class="bio reveal" style="--i: 3">
+        <p class="lede">
+          I have a strong bias toward shipping quickly and learning in public.
+        </p>
+        <p>
+          My background spans Data Science, Policy, and AdTech, and I bring that product perspective into modern full-stack work: clear problem framing, fast iteration, and outcome-focused decisions.
+        </p>
+        <p>
+          Right now I am focused on opportunities where I can build with high-velocity teams, improve developer workflows with AI, and share what works through writing and talks.
+        </p>
+      </div>
+    </section>
 
-			<section aria-labelledby="details-title">
-				<h2 class="os-section-title" id="details-title">Details</h2>
-				<dl class="os-group">
-					{details.map((detail) => (
-						<div class="os-group-row">
-							<dt>{detail.label}</dt>
-							<dd>{detail.value}</dd>
-						</div>
-					))}
-				</dl>
-			</section>
+    <section class="section" aria-labelledby="path-title">
+      <div class="section-head">
+        <div>
+          <span class="kicker"><span class="num">01</span> Path</span>
+          <h2 id="path-title">The best work happens at intersections</h2>
+        </div>
+        <a class="text-link" href="/blog/career-path/">
+          Read the story <Icon name="arrowRight" size={14} />
+        </a>
+      </div>
+      <ol class="path">
+        {path.map(({ stage, line }, index) => (
+          <li class="step">
+            <span class="step-num">{String(index + 1).padStart(2, '0')}</span>
+            <h3>{stage}</h3>
+            <p>{line}</p>
+          </li>
+        ))}
+      </ol>
+    </section>
 
-			<section aria-labelledby="activity-title">
-				<h2 class="os-section-title" id="activity-title">GitHub activity</h2>
-				<div class="os-group activity">
-					<img
-						src="https://ghchart.rshah.org/7C3AED/michellemayes"
-						alt="Michelle Mayes's GitHub contribution calendar for the past year"
-						loading="lazy"
-						decoding="async"
-						referrerpolicy="no-referrer"
-					/>
-				</div>
-			</section>
-		</div>
-	</div>
-  </Window>
-</Desktop>
+    <section class="section" aria-labelledby="activity-title">
+      <div class="section-head">
+        <div>
+          <span class="kicker"><span class="num">02</span> Activity</span>
+          <h2 id="activity-title">A year on GitHub</h2>
+        </div>
+        <a class="text-link" href={SOCIAL_LINKS.github} target="_blank" rel="noopener">
+          @{GITHUB_USERNAME} <Icon name="arrowUpRight" size={14} />
+        </a>
+      </div>
+      <div class="activity">
+        <img
+          src={`https://ghchart.rshah.org/5a3fd0/${GITHUB_USERNAME}`}
+          alt="Michelle Mayes’s GitHub contributions over the last year"
+          width="663"
+          height="104"
+          loading="lazy"
+          decoding="async"
+          referrerpolicy="no-referrer"
+        />
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="elsewhere-title">
+      <div class="section-head">
+        <div>
+          <span class="kicker"><span class="num">03</span> Elsewhere</span>
+          <h2 id="elsewhere-title">Find me online</h2>
+        </div>
+      </div>
+      <ul class="links">
+        {elsewhere.map(({ label, handle, href, icon }) => (
+          <li>
+            <a href={href} target={href.startsWith('http') ? '_blank' : undefined} rel="noopener">
+              <span class="link-icon"><Icon name={icon} size={18} /></span>
+              <span class="link-label">{label}</span>
+              <span class="link-handle">{handle}</span>
+              <Icon name="arrowUpRight" size={16} class="link-arrow" />
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  </div>
+</Page>
+
+<style>
+  .page-head h1 {
+    max-width: 17ch;
+  }
+
+  .page-head em {
+    font-style: italic;
+    color: var(--accent-ink);
+    font-variation-settings: 'SOFT' 100, 'WONK' 1;
+  }
+
+  .intro {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: clamp(2rem, 1rem + 5vw, 6rem);
+    align-items: start;
+  }
+
+  .portrait {
+    position: relative;
+  }
+
+  .portrait :global(img) {
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    object-position: 50% 30%;
+    border-radius: var(--radius-xl);
+    border: 1px solid var(--rule);
+    box-shadow: var(--shadow-md);
+  }
+
+  .portrait figcaption {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: var(--space-4);
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+  }
+
+  .portrait figcaption::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--live);
+  }
+
+  .bio {
+    display: grid;
+    gap: var(--space-5);
+    padding-top: var(--space-2);
+    color: var(--ink-2);
+    font-size: var(--text-lg);
+    line-height: 1.7;
+  }
+
+  .lede {
+    font-family: var(--font-display);
+    font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2rem);
+    font-weight: 420;
+    line-height: 1.3;
+    letter-spacing: -0.015em;
+    color: var(--ink);
+    font-variation-settings: 'SOFT' 100;
+  }
+
+  .path {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    list-style: none;
+    padding: 0;
+    border-top: 1px solid var(--rule-strong);
+  }
+
+  .step {
+    position: relative;
+    padding: var(--space-5) var(--space-5) var(--space-2) 0;
+  }
+
+  .step + .step {
+    padding-left: var(--space-5);
+    border-left: 1px solid var(--rule);
+  }
+
+  .step::before {
+    content: '';
+    position: absolute;
+    top: -5px;
+    left: 0;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--paper);
+    border: 1.5px solid var(--ink-3);
+  }
+
+  .step + .step::before {
+    left: -5px;
+  }
+
+  .step:last-child::before {
+    background: var(--accent);
+    border-color: var(--accent);
+    box-shadow: 0 0 0 4px var(--accent-soft);
+  }
+
+  .step-num {
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    color: var(--ink-3);
+  }
+
+  .step h3 {
+    margin-top: var(--space-3);
+    font-size: var(--text-xl);
+    font-weight: 540;
+  }
+
+  .step:last-child h3 {
+    color: var(--accent-ink);
+  }
+
+  .step p {
+    margin-top: var(--space-2);
+    font-size: var(--text-sm);
+    line-height: 1.6;
+    color: var(--ink-2);
+  }
+
+  .activity {
+    padding: clamp(1rem, 0.5rem + 2vw, 2rem);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius-lg);
+    background: var(--paper-raised);
+    overflow-x: auto;
+  }
+
+  .activity img {
+    width: 100%;
+    min-width: 600px;
+    height: auto;
+  }
+
+  :global([data-theme='dark']) .activity img {
+    filter: invert(1) hue-rotate(180deg) brightness(0.92) contrast(0.95);
+    mix-blend-mode: screen;
+  }
+
+  .links {
+    list-style: none;
+    padding: 0;
+    border-top: 1px solid var(--rule-strong);
+  }
+
+  .links a {
+    display: grid;
+    grid-template-columns: auto 1fr auto auto;
+    align-items: center;
+    gap: var(--space-4);
+    padding: 1.125rem 0.75rem;
+    margin-inline: -0.75rem;
+    border-bottom: 1px solid var(--rule);
+    border-radius: var(--radius-sm);
+    transition: background-color 0.2s ease;
+  }
+
+  .links a:hover {
+    background: var(--paper-sunk);
+  }
+
+  .link-icon {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    border: 1px solid var(--rule);
+    color: var(--ink-2);
+    transition: color 0.2s ease, border-color 0.2s ease;
+  }
+
+  .links a:hover .link-icon {
+    color: var(--accent-ink);
+    border-color: color-mix(in srgb, var(--accent) 40%, var(--rule));
+  }
+
+  .link-label {
+    font-family: var(--font-display);
+    font-size: var(--text-xl);
+    font-weight: 520;
+    letter-spacing: -0.015em;
+  }
+
+  .link-handle {
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+    color: var(--ink-3);
+  }
+
+  .links :global(.link-arrow) {
+    color: var(--ink-3);
+    transition: transform 0.3s var(--ease-out), color 0.2s ease;
+  }
+
+  .links a:hover :global(.link-arrow) {
+    color: var(--accent-ink);
+    transform: translate(2px, -2px);
+  }
+
+  @media (max-width: 860px) {
+    .intro {
+      grid-template-columns: 1fr;
+    }
+
+    .portrait {
+      max-width: 420px;
+    }
+
+    .path {
+      grid-template-columns: 1fr;
+      border-top: 0;
+      border-left: 1px solid var(--rule-strong);
+      margin-left: 4px;
+    }
+
+    .step,
+    .step + .step {
+      padding: 0 0 var(--space-6) var(--space-5);
+      border-left: 0;
+    }
+
+    .step::before,
+    .step + .step::before {
+      top: 4px;
+      left: -5px;
+    }
+
+    .step h3 {
+      margin-top: var(--space-1);
+    }
+  }
+
+  @media (max-width: 560px) {
+    .links a {
+      grid-template-columns: auto 1fr auto;
+    }
+
+    .link-handle {
+      grid-column: 2;
+      grid-row: 2;
+      margin-top: -0.75rem;
+      font-size: var(--text-xs);
+      overflow-wrap: anywhere;
+    }
+
+    .links :global(.link-arrow) {
+      grid-column: 3;
+      grid-row: 1 / span 2;
+    }
+  }
+</style>

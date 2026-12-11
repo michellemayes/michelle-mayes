@@ -1,49 +1,105 @@
 ---
-import Desktop from '../layouts/Desktop.astro';
-import Window from '../components/Window.astro';
+import Icon from '../components/Icon.astro';
 import { SITE_TITLE } from '../consts';
+import Page from '../layouts/Page.astro';
 
 export const prerender = true;
 ---
 
-<Desktop
-  title={`Page not found | ${SITE_TITLE}`}
-  description="That page couldn't be found on michellemayes.me."
-  appName="Finder"
->
-  <Window
-    id="dialog-404"
-    title="Finder"
-    titleAs="p"
-    route="/404"
-    appName="Finder"
-    docTitle={`Page not found | ${SITE_TITLE}`}
-    width={460}
-    height={360}
-    icon={{ color: 'linear-gradient(160deg, #7DD3FC, #2563EB)', glyph: 'M4 6h6l2 2h8v10H4z' }}
-    primary
-    class="app-dialog"
-  >
-  <div class="dialog" role="alert">
-    <span class="dialog-icon" aria-hidden="true">
-      <svg viewBox="0 0 64 64">
-        <path d="M8 18a4 4 0 0 1 4-4h14l5 5h21a4 4 0 0 1 4 4v25a4 4 0 0 1-4 4H12a4 4 0 0 1-4-4z" fill="url(#folder)" />
-        <circle cx="46" cy="44" r="13" fill="#FEBC2E" stroke="#fff" stroke-width="3" />
-        <path d="M46 37v8M46 50v.5" stroke="#5C3B00" stroke-width="3.5" stroke-linecap="round" />
-        <defs>
-          <linearGradient id="folder" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stop-color="#7DD3FC" />
-            <stop offset="1" stop-color="#3B82F6" />
-          </linearGradient>
-        </defs>
-      </svg>
-    </span>
-    <h1>This page can't be opened.</h1>
-    <p>It may have been moved, renamed, or never existed. Everything that does exist is on the desktop.</p>
-    <div class="dialog-actions">
-      <a class="mac-btn" href="/projects">Browse projects</a>
-      <a class="mac-btn primary" href="/">Go to the desktop</a>
+<Page title={`Page not found | ${SITE_TITLE}`} description="That page couldn't be found on michellemayes.me.">
+  <section class="container lost">
+    <p class="code" aria-hidden="true">4<span>0</span>4</p>
+    <h1>This page wandered off.</h1>
+    <div class="actions">
+      <a class="btn btn-primary" href="/">
+        Home
+        <Icon name="arrowRight" size={16} />
+      </a>
+      <a class="btn btn-ghost" href="/projects">Work</a>
     </div>
-  </div>
-  </Window>
-</Desktop>
+    <button class="search" type="button" data-palette-open>
+      <Icon name="search" size={14} />
+      Search the site<kbd><span data-mod>⌘</span>K</kbd>
+    </button>
+  </section>
+</Page>
+
+<style>
+  .lost {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding-block: var(--space-8) var(--space-6);
+  }
+
+  .code {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: clamp(8rem, 4rem + 18vw, 17rem);
+    font-weight: 300;
+    line-height: 0.85;
+    letter-spacing: -0.06em;
+    color: var(--ink);
+    font-variation-settings: 'SOFT' 100, 'WONK' 1, 'opsz' 144;
+    animation: reveal 0.9s var(--ease-out) both;
+  }
+
+  .code span {
+    display: inline-block;
+    color: var(--accent);
+    animation: drift 6s ease-in-out infinite;
+  }
+
+  @keyframes drift {
+    0%, 100% { transform: translateY(0) rotate(0deg); }
+    50% { transform: translateY(-0.06em) rotate(-6deg); }
+  }
+
+  h1 {
+    margin-top: var(--space-6);
+    font-size: var(--text-3xl);
+    font-weight: 520;
+    letter-spacing: -0.025em;
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.625rem;
+    margin-top: var(--space-6);
+  }
+
+  .search {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 44px;
+    margin-top: var(--space-5);
+    padding: 0 0.75rem;
+    border-radius: var(--radius-full);
+    font-size: var(--text-sm);
+    color: var(--ink-3);
+    transition: color 0.2s ease, background-color 0.2s ease;
+  }
+
+  .search:hover {
+    color: var(--ink);
+    background: var(--paper-sunk);
+  }
+
+  kbd {
+    font-size: 11px;
+    padding: 0.25rem 0.375rem;
+    border-radius: 5px;
+    background: var(--paper-sunk);
+    color: var(--ink-2);
+  }
+
+  @media (hover: none) {
+    kbd {
+      display: none;
+    }
+  }
+</style>

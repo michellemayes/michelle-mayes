@@ -1,0 +1,284 @@
+---
+import type { TimelineItem } from '../lib/openrouter';
+import { languageColor } from '../lib/languages';
+import Icon from './Icon.astro';
+
+interface Props {
+  items: TimelineItem[];
+  initial?: number;
+}
+
+const { items, initial = 8 } = Astro.props;
+
+type Row = TimelineItem & { showMonth: boolean; day: string; monthShort: string };
+
+const rows: Row[] = items.map((item, index) => {
+  const date = new Date(item.date);
+  const previous = items[index - 1];
+  return {
+    ...item,
+    showMonth: !previous || previous.month !== item.month || previous.year !== item.year,
+    day: date.toLocaleDateString('en-US', { day: '2-digit', timeZone: 'UTC' }),
+    monthShort: date.toLocaleDateString('en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' }),
+  };
+});
+
+const head = rows.slice(0, initial);
+const tail = rows.slice(initial);
+
+function sparkPath(values: number[]): string {
+  const max = Math.max(...values, 1);
+  const step = 64 / Math.max(values.length - 1, 1);
+  return values.map((v, i) => `${i === 0 ? 'M' : 'L'}${(i * step).toFixed(1)},${(18 - (v / max) * 16).toFixed(1)}`).join(' ');
+}
+---
+
+{rows.length > 0 && (
+  <div class="log">
+    {[head, tail].map((group, groupIndex) => {
+      const list = (
+        <ol class="rows">
+          {group.map((row) => (
+            <li class:list={['row', { private: row.isPrivate }]}>
+              <span class="when">
+                <span class:list={['month', { muted: !row.showMonth }]}>{row.monthShort}</span>
+              </span>
+              <div class="what">
+                <h3 class="title">
+                  {row.isPrivate ? (
+                    <span>{row.title}</span>
+                  ) : (
+                    <a href={row.repoUrl} target="_blank" rel="noopener noreferrer" class="stretched">{row.title}</a>
+                  )}
+                  {row.isPrivate && (
+                    <span class="lock" title="Private repository">
+                      <Icon name="lock" size={12} />
+                      <span class="sr-only">Private</span>
+                    </span>
+                  )}
+                </h3>
+                <p class="desc">{row.description}</p>
+              </div>
+              <span class="lang">
+                {row.language && (
+                  <>
+                    <span class="lang-dot" style={`--dot: ${languageColor(row.language)}`} />
+                    {row.language}
+                  </>
+                )}
+              </span>
+              <span class="spark" aria-hidden="true">
+                {row.commitActivity.some((v) => v > 0) && (
+                  <svg viewBox="0 0 64 20" width="64" height="20" preserveAspectRatio="none">
+                    <path d={sparkPath(row.commitActivity)} fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke" />
+                  </svg>
+                )}
+              </span>
+              <span class="go" aria-hidden="true">
+                {!row.isPrivate && <Icon name="arrowUpRight" size={16} />}
+              </span>
+            </li>
+          ))}
+        </ol>
+      );
+      if (groupIndex === 0) return list;
+      if (group.length === 0) return null;
+      return (
+        <details class="more">
+          <summary>
+            <span class="more-label">Show {group.length} more</span>
+            <span class="less-label">Show less</span>
+          </summary>
+          {list}
+        </details>
+      );
+    })}
+  </div>
+)}
+
+<style>
+  .rows {
+    list-style: none;
+    padding: 0;
+    border-top: 1px solid var(--rule);
+  }
+
+  .row {
+    position: relative;
+    display: grid;
+    grid-template-columns: 7.5rem minmax(0, 1fr) 7.5rem 4rem 1.5rem;
+    align-items: baseline;
+    gap: var(--space-5);
+    padding: 1.375rem 0;
+    border-bottom: 1px solid var(--rule);
+    transition: background-color 0.2s ease;
+  }
+
+  .row::before {
+    content: '';
+    position: absolute;
+    inset: 0 calc(var(--space-4) * -1);
+    border-radius: var(--radius-md);
+    background: var(--paper-sunk);
+    opacity: 0;
+    z-index: -1;
+    transition: opacity 0.2s ease;
+  }
+
+  .row:not(.private):hover::before {
+    opacity: 1;
+  }
+
+  .when {
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    color: var(--ink-2);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  .month.muted {
+    visibility: hidden;
+  }
+
+  .title {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: var(--text-xl);
+    font-weight: 540;
+  }
+
+  .stretched::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+
+  .lock {
+    display: inline-grid;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    border-radius: 6px;
+    background: var(--paper-sunk);
+    color: var(--ink-3);
+  }
+
+  .desc {
+    margin-top: 0.375rem;
+    max-width: 60ch;
+    font-size: var(--text-sm);
+    line-height: 1.6;
+    color: var(--ink-2);
+  }
+
+  .lang {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: var(--text-sm);
+    color: var(--ink-2);
+  }
+
+  .spark {
+    color: var(--accent);
+    align-self: center;
+  }
+
+  .go {
+    align-self: center;
+    color: var(--ink-3);
+    transition: transform 0.25s var(--ease-out), color 0.2s ease;
+  }
+
+  .row:hover .go {
+    color: var(--ink);
+    transform: translate(2px, -2px);
+  }
+
+  .row:hover .title a {
+    color: var(--accent-ink);
+  }
+
+  .more > .rows {
+    border-top: 0;
+  }
+
+  summary {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 44px;
+    margin-top: var(--space-5);
+    padding: 0 1.125rem;
+    border: 1px solid var(--rule-strong);
+    border-radius: var(--radius-full);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    cursor: pointer;
+    list-style: none;
+    transition: border-color 0.2s ease;
+  }
+
+  summary::-webkit-details-marker {
+    display: none;
+  }
+
+  summary:hover {
+    border-color: var(--ink);
+  }
+
+  .more[open] summary {
+    margin-bottom: var(--space-5);
+  }
+
+  .less-label,
+  .more[open] .more-label {
+    display: none;
+  }
+
+  .more[open] .less-label {
+    display: inline;
+  }
+
+  @media (max-width: 860px) {
+    .row {
+      grid-template-columns: minmax(0, 1fr) auto;
+      grid-template-areas:
+        'when go'
+        'what what'
+        'lang lang';
+      gap: 0.375rem var(--space-4);
+    }
+
+    .when {
+      grid-area: when;
+    }
+
+    .month.muted {
+      visibility: visible;
+    }
+
+    .what {
+      grid-area: what;
+    }
+
+    .lang {
+      grid-area: lang;
+      margin-top: 0.25rem;
+    }
+
+    .spark {
+      display: none;
+    }
+
+    .go {
+      grid-area: go;
+    }
+
+    .lang:empty {
+      display: none;
+    }
+  }
+</style>

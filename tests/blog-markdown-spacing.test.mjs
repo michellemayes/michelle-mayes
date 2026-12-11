@@ -4,29 +4,24 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-// Blog post styles live in a global stylesheet so post windows keep their
-// look when opened from any page. Markdown output carries no Astro scope
-// attribute, so these rules must target its elements directly.
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const stylesheet = fs.readFileSync(path.join(repoRoot, 'src/styles/apps/post.css'), 'utf8');
+const read = (file) => fs.readFileSync(path.join(repoRoot, file), 'utf8');
+const escape = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
-const requiredSelectors = [
-  '.app-post .blog-post-content p',
-  '.app-post .blog-post-content h2',
-  '.app-post .blog-post-content h3',
-  '.app-post .blog-post-content ul',
-  '.app-post .blog-post-content ol',
-  '.app-post .blog-post-content li',
-  '.app-post .blog-post-content hr',
-];
+const requiredSelectors = ['.prose p', '.prose h2', '.prose h3', '.prose ul', '.prose ol', '.prose li', '.prose hr'];
 
-test('blog markdown content has spacing styles that reach rendered markdown', () => {
+test('prose stylesheet styles rendered markdown elements', () => {
+  const stylesheet = read('src/styles/prose.css');
   for (const selector of requiredSelectors) {
-    assert.match(stylesheet, new RegExp(`${selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*[,{]`));
+    assert.match(stylesheet, new RegExp(`${escape(selector)}\\s*[,{]`), `missing ${selector}`);
   }
 });
 
-test('the global post stylesheet is loaded on every page', () => {
-  const head = fs.readFileSync(path.join(repoRoot, 'src/components/BaseHead.astro'), 'utf8');
-  assert.match(head, /import '\.\.\/styles\/apps\/post\.css';/);
+test('post page wraps markdown content in the prose class', () => {
+  const post = read('src/pages/blog/[...slug].astro');
+  assert.match(post, /class(?::list)?=[^>]*\bprose\b[^>]*>\s*<Content \/>/);
+});
+
+test('the prose stylesheet is loaded on every page', () => {
+  assert.match(read('src/components/BaseHead.astro'), /import '\.\.\/styles\/prose\.css';/);
 });
