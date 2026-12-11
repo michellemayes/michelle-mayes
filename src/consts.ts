@@ -12,6 +12,7 @@ export const SOCIAL_LINKS = {
   github: 'https://github.com/michellemayes',
   twitter: 'https://twitter.com/michellejmayes',
   linkedin: 'https://linkedin.com/in/michellejmayes',
+  threads: 'https://www.threads.com/@michelleisatwin',
   email: `mailto:${EMAIL}`,
 };
 
