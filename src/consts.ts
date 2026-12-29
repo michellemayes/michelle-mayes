@@ -1,7 +1,7 @@
 export const SITE_TITLE = 'Michelle Mayes';
 export const SITE_TITLE_FULL = 'Michelle Mayes — Full-Stack Builder & AI Product Engineer';
 export const SITE_DESCRIPTION = 'Full-stack builder shipping AI-powered products, web apps, and practical developer tools.';
-export const SITE_URL = 'https://michellemayes.me';
+export const SITE_URL = 'https://www.michellemayes.me';
 
 export const GITHUB_USERNAME = 'michellemayes';
 export const EMAIL = 'michellejanemayes@gmail.com';

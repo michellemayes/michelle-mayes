@@ -1,35 +1,18 @@
-import fs from 'node:fs';
-import path from 'node:path';
+const escape = (value) => value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
-const FRONTMATTER = /^---\r?\n([\s\S]*?)\r?\n---/;
-
-function readDate(frontmatter, key) {
-  const match = frontmatter.match(new RegExp(`^${key}:\\s*['"]?([^'"\\n]+)['"]?\\s*$`, 'm'));
-  if (!match) return undefined;
-  const date = new Date(match[1]);
-  return Number.isNaN(date.getTime()) ? undefined : date;
+export function pagePaths(files) {
+  return files
+    .map((file) => file.replace(/^\.\//, '').replace(/\.astro$/, ''))
+    .filter((name) => !name.includes('[') && !/^(404|500)$/.test(name) && !name.split('/').some((part) => part.startsWith('_')))
+    .map((name) => (name === 'index' ? '/' : `/${name.replace(/\/index$/, '')}`));
 }
 
-export function blogLastModified(blogDir) {
-  const dates = new Map();
-  for (const file of fs.readdirSync(blogDir)) {
-    if (!/\.mdx?$/.test(file)) continue;
-    const frontmatter = fs.readFileSync(path.join(blogDir, file), 'utf8').match(FRONTMATTER)?.[1] ?? '';
-    const date = readDate(frontmatter, 'updatedDate') ?? readDate(frontmatter, 'pubDate');
-    if (date) dates.set(`/blog/${file.replace(/\.mdx?$/, '')}`, date);
-  }
-  return dates;
-}
-
-export function createSerializer(blogDir) {
-  const lastModified = blogLastModified(blogDir);
-  const newest = [...lastModified.values()].sort((a, b) => b - a)[0];
-
-  return (item) => {
-    const url = new URL(item.url);
-    if (url.pathname !== '/') url.pathname = url.pathname.replace(/\/+$/, '');
-
-    const lastmod = url.pathname === '/blog' ? newest : lastModified.get(url.pathname);
-    return { ...item, url: url.href, ...(lastmod && { lastmod: lastmod.toISOString() }) };
-  };
+export function buildSitemap(site, entries) {
+  const urls = [...entries]
+    .sort((a, b) => a.path.localeCompare(b.path))
+    .map(({ path, lastmod }) => {
+      const loc = `<loc>${escape(new URL(path, site).href)}</loc>`;
+      return `<url>${loc}${lastmod ? `<lastmod>${lastmod.toISOString()}</lastmod>` : ''}</url>`;
+    });
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join('\n')}\n</urlset>\n`;
 }

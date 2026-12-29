@@ -1,24 +1,18 @@
 // @ts-check
 
 import mdx from '@astrojs/mdx';
-import sitemap from '@astrojs/sitemap';
 import { defineConfig } from 'astro/config';
-import { fileURLToPath } from 'node:url';
 
 import vercel from '@astrojs/vercel';
-import { createSerializer } from './src/lib/sitemap.mjs';
+import { SITE_URL } from './src/consts.ts';
 
 // https://astro.build/config
 export default defineConfig({
-  site: 'https://michellemayes.me',
-  integrations: [
-    mdx(),
-    sitemap({
-      serialize: createSerializer(fileURLToPath(new URL('./src/content/blog', import.meta.url))),
-    }),
-  ],
+  site: SITE_URL,
+  integrations: [mdx()],
   redirects: {
-    '/sitemap.xml': '/sitemap-index.xml',
+    '/sitemap-index.xml': '/sitemap.xml',
+    '/sitemap-0.xml': '/sitemap.xml',
   },
   adapter: vercel(),
   output: 'server', // Enables SSR for dynamic pages

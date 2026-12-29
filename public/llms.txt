@@ -8,11 +8,11 @@ Michelle Mayes is a data scientist and AI product engineer who builds intelligen
 
 ## Key Content
 
-- Homepage: https://michellemayes.me/
-- Blog: https://michellemayes.me/blog/
-- Projects: https://michellemayes.me/projects/
-- Resume: https://michellemayes.me/resume/
-- About: https://michellemayes.me/about/
+- Homepage: https://www.michellemayes.me/
+- Blog: https://www.michellemayes.me/blog
+- Projects: https://www.michellemayes.me/projects
+- Resume: https://www.michellemayes.me/resume
+- About: https://www.michellemayes.me/about
 
 ## Notable Work
 
