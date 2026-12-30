@@ -5,7 +5,7 @@ import Icon from '../components/Icon.astro';
 import OpenSourceShowcase from '../components/OpenSourceShowcase.astro';
 import ShippingLog from '../components/ShippingLog.astro';
 import Page from '../layouts/Page.astro';
-import { GITHUB_USERNAME, SITE_DESCRIPTION, SITE_TITLE_FULL, SOCIAL_LINKS } from '../consts';
+import { GITHUB_USERNAME, SITE_DESCRIPTION, SITE_TITLE_FULL, SITE_URL, SOCIAL_LINKS } from '../consts';
 import { buildShowcase } from '../data/showcase';
 import { getHomeData } from '../lib/home-data';
 import { loadRepositories } from '../lib/projects';
@@ -37,10 +37,10 @@ const personSchema = {
   '@context': 'https://schema.org',
   '@type': 'Person',
   name: 'Michelle Mayes',
-  url: 'https://michellemayes.me',
+  url: SITE_URL,
   jobTitle: 'Full-Stack Builder & AI Product Engineer',
   description: SITE_DESCRIPTION,
-  image: 'https://michellemayes.me/avatar.jpg',
+  image: new URL('/avatar.jpg', SITE_URL).href,
   sameAs: [SOCIAL_LINKS.github, SOCIAL_LINKS.linkedin, SOCIAL_LINKS.threads, SOCIAL_LINKS.twitter],
 };
 
